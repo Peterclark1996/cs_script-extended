@@ -12,11 +12,11 @@ A batteries-included TypeScript framework for **cs_script** in Counter-Strike 2 
 In your addon folder (`.../Counter-Strike Global Offensive/content/csgo_addons/<your_map>`):
 
 ```sh
-bunx cs_script-extended init
+bunx cs_script-extended
 bun run dev
 ```
 
-`init` creates `package.json`, `tsconfig.json`, `rollup.config.js` and a sample `scripts/vscripts/main.ts`, then installs everything. `dev` watches your maps and scripts: saving a script rebuilds the bundle, saving a map in Hammer regenerates the map types.
+The first command creates `package.json`, `tsconfig.json`, `rollup.config.js` and a sample `scripts/vscripts/main.ts`, then installs everything. `dev` watches your maps and scripts: saving a script rebuilds the bundle, saving a map in Hammer regenerates the map types.
 
 Point a `point_script` entity at the built file (`scripts/vscripts/build/main.js`) and you're done.
 
@@ -106,7 +106,7 @@ someTypedEntity.Input("AnyInputName", value, { delay: 1 })   // fire inputs dyna
 
 | Command | What it does |
 | --- | --- |
-| `bunx cs_script-extended init` | Set up the current addon folder |
+| `bunx cs_script-extended` | Set up the current addon folder (`init` also works) |
 | `bun run dev` | Watch maps + scripts, regenerate types and rebuild on change |
 | `bun run build` | One-shot type generation + bundle |
 | `bun run typegen` | Regenerate map types only |

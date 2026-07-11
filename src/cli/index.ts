@@ -83,6 +83,8 @@ const watchMaps = (): void => {
 }
 
 switch (command) {
+    // Running with no command at all (`bunx cs_script-extended`) sets up the project.
+    case undefined:
     case "init": {
         console.log(`[cs_script-extended] Setting up ${projectDir}`)
         const result = scaffoldProject(projectDir)
@@ -123,6 +125,7 @@ switch (command) {
         console.log("cs_script-extended - a TypeScript framework for CS2 cs_script mapping")
         console.log("")
         console.log("Usage:")
+        console.log("    cs_script-extended           set up the current addon folder (same as init)")
         console.log("    cs_script-extended init      set up the current addon folder")
         console.log("    cs_script-extended dev       watch maps + scripts, rebuild on change")
         console.log("    cs_script-extended build     one-shot build")
@@ -131,6 +134,6 @@ switch (command) {
         console.log("Options:")
         console.log("    --maps <dir>   maps folder (default: ./maps)")
         console.log("    --out <file>   generated types file (default: ./scripts/vscripts/maps.generated.d.ts)")
-        process.exit(command ? 1 : 0)
+        process.exit(command === "help" || command === "--help" || command === "-h" ? 0 : 1)
     }
 }
