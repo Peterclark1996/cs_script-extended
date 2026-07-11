@@ -38,6 +38,8 @@
         "build": "tsc -p tsconfig.build.json && bun run scripts/postbuild.ts",
         "generate:entities": "bun run scripts/generate-entities.ts",
         "typecheck": "tsc -p tsconfig.build.json --noEmit",
+        "lint": "biome check .",
+        "lint:fix": "biome check --write .",
         "test": "bun test"
     },
     "dependencies": {
@@ -45,6 +47,7 @@
         "@s2ze/math": "^2.13.0"
     },
     "devDependencies": {
+        "@biomejs/biome": "2.2.4",
         "@types/node": "^20.19.0",
         "typescript": "^5.9.3"
     }

@@ -1,21 +1,22 @@
 import { Euler, Vec3 } from "@s2ze/math"
 import type {
+    ColorArg,
+    CSHitGroup,
     CSPlayerController,
     CSPlayerPawn,
     CSRoundEndReason,
     CSWeaponAttackType,
     CSWeaponBase,
     Entity,
-    InputValue as NativeInputValue,
     ModfiyPlayerDamageResult,
     ModifyPlayerDamageEvent,
-    PointTemplate,
-    TraceResult as NativeTraceResult,
     BulletTraceResult as NativeBulletTraceResult,
-    CSHitGroup,
-    ColorArg
+    InputValue as NativeInputValue,
+    TraceResult as NativeTraceResult,
+    PointTemplate
 } from "cs_script/point_script"
 import { Instance as Native } from "cs_script/point_script"
+import type { EntityClassName } from "../generated/entities.js"
 import type {
     EntityNameArg,
     InputNamesForName,
@@ -26,18 +27,17 @@ import type {
     WrappedEntityForClass,
     WrappedEntityForName
 } from "./registry.js"
-import type { EntityClassName } from "../generated/entities.js"
 import {
-    toNativeInputValue,
-    toQAngle,
-    unwrap,
-    wrap,
-    TypedEntity,
     type AngleInput,
     type AnyEntity,
     type FireParams,
     type InputValue,
-    type VectorInput
+    TypedEntity,
+    toNativeInputValue,
+    toQAngle,
+    unwrap,
+    type VectorInput,
+    wrap
 } from "./typed-entity.js"
 
 /** An entity classname: FGD classnames are suggested, but any string is allowed. */
@@ -119,10 +119,13 @@ const convertBulletResult = (result: NativeBulletTraceResult): BulletTraceResult
     hitGroup: result.hitGroup
 })
 
+/** Get the native entity out of a wrapper-or-entity value whose static type is a type parameter. */
+const toRawEntity = (target: Entity | TypedEntity): Entity => (target instanceof TypedEntity ? target.raw : target)
+
 const unwrapIgnoreEntity = (value: TraceConfig["ignoreEntity"]): Entity | Entity[] | undefined => {
     if (value === undefined) return undefined
-    if (Array.isArray(value)) return value.map(entity => unwrap(entity)!).filter(Boolean)
-    return unwrap(value)
+    if (Array.isArray(value)) return value.map(toRawEntity)
+    return toRawEntity(value)
 }
 
 /** Strip the point_template name fixup suffix: "my_entity&0001" -> "my_entity". */
@@ -154,7 +157,7 @@ export class ExtendedInstance {
     }
     /** Print some text to the game window. Only works in dev environments. */
     DebugScreenText(config: { text: unknown; x: number; y: number; duration?: number; color?: ColorArg }): void {
-        Native.DebugScreenText(config as Parameters<typeof Native.DebugScreenText>[0])
+        Native.DebugScreenText(config)
     }
     /** Draw a line in the world. Only works in dev environments. */
     DebugLine(config: { start: VectorInput; end: VectorInput; duration?: number; color?: ColorArg }): void {
@@ -243,6 +246,7 @@ export class ExtendedInstance {
         Native.OnBombDefuse(callback)
     }
     /** Called immediately before a CSPlayerPawn takes damage to armor and health. */
+    // biome-ignore lint/suspicious/noConfusingVoidType: mirrors the native cs_script callback signature, where returning nothing keeps the damage unchanged
     OnModifyPlayerDamage(callback: (event: ModifyPlayerDamageEvent) => ModfiyPlayerDamageResult | void): void {
         Native.OnModifyPlayerDamage(callback)
     }
@@ -315,7 +319,7 @@ export class ExtendedInstance {
     /** Fire an input on the specified entity. Inputs are suggested based on the entity's class. */
     EntFireAtTarget<T extends Entity | TypedEntity>(config: EntFireAtTargetConfig<T>): void {
         Native.EntFireAtTarget({
-            target: (unwrap(config.target as Entity | TypedEntity<Entity>) ?? config.target) as Entity,
+            target: toRawEntity(config.target),
             input: config.input as string,
             value: toNativeInputValue(config.value),
             caller: unwrap(config.caller),
@@ -329,8 +333,7 @@ export class ExtendedInstance {
         output: OutputNamesOf<T>,
         callback: (inputData: { value?: NativeInputValue; caller?: Entity; activator?: Entity }) => unknown
     ): number | undefined {
-        const raw = (unwrap(target as Entity | TypedEntity<Entity>) ?? target) as Entity
-        return Native.ConnectOutput(raw, output as string, callback)
+        return Native.ConnectOutput(toRawEntity(target), output as string, callback)
     }
     /** Disconnect an output connection created with ConnectOutput. */
     DisconnectOutput(connectionId: number): void {
@@ -382,7 +385,7 @@ export class ExtendedInstance {
     }
     /** Trace as a bullet and detect hits and damage. */
     TraceBullet(trace: BulletTraceConfig): BulletTraceResult[] {
-        return Native.TraceBullet({ ...trace, shooter: unwrap(trace.shooter)! }).map(convertBulletResult)
+        return Native.TraceBullet({ ...trace, shooter: unwrap(trace.shooter) }).map(convertBulletResult)
     }
 
     // ------------------------------------------------------------- game info
@@ -463,8 +466,11 @@ export class ExtendedInstance {
      * Template names from your vmaps are suggested, and the result contains each
      * spawned entity keyed by its (pre-fixup) targetname, fully typed from the map data:
      * ```ts
-     * const { my_particle, allEntities } = Instance.ForceSpawnTemplate({ template: "my_template", origin })!
-     * my_particle.Start()
+     * const spawned = Instance.ForceSpawnTemplate({ template: "my_template", origin })
+     * if (spawned) {
+     *     spawned.my_particle.Start()
+     *     Instance.Msg(spawned.allEntities.length)
+     * }
      * ```
      */
     ForceSpawnTemplate<T extends TemplateNameArg>(params: ForceSpawnTemplateParams<T>): SpawnedTemplate<T> | undefined {

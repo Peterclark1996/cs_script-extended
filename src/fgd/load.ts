@@ -1,6 +1,6 @@
 import * as fs from "node:fs"
 import * as path from "node:path"
-import { parseFgd, type FgdClass, type FgdInput, type FgdOutput } from "./parser.js"
+import { type FgdClass, type FgdInput, type FgdOutput, parseFgd } from "./parser.js"
 
 /** Class kinds that describe entities that can actually exist in a map. */
 const CONCRETE_KINDS = new Set([

@@ -1,4 +1,5 @@
 /** A minimal fake of the cs_script/point_script module for unit tests. */
+import type { Entity } from "cs_script/point_script"
 
 export interface FireRecord {
     target?: unknown
@@ -40,6 +41,12 @@ export class FakeEntity {
     }
 }
 
+/**
+ * Present a test fake as a native Entity. The runtime only ever calls the methods
+ * the individual test exercises, so the narrowing cast is confined to this helper.
+ */
+export const asEntity = (fake: FakeEntity): Entity => fake as unknown as Entity
+
 export class FakePointTemplate extends FakeEntity {
     spawnResult: FakeEntity[] = []
     lastSpawnArgs: unknown[] = []
@@ -53,11 +60,11 @@ export const entities: FakeEntity[] = []
 
 export const fakeNative = {
     Msg: (_text: unknown) => {},
-    EntFireAtTarget: (config: Record<string, unknown>) => {
-        fired.push({ ...config, input: config["input"] as string })
+    EntFireAtTarget: (config: FireRecord) => {
+        fired.push(config)
     },
-    EntFireAtName: (config: Record<string, unknown>) => {
-        fired.push({ ...config, input: config["input"] as string })
+    EntFireAtName: (config: FireRecord) => {
+        fired.push(config)
     },
     ConnectOutput: (target: unknown, output: string, _callback: unknown) => {
         fired.push({ input: `__connect:${output}`, target })

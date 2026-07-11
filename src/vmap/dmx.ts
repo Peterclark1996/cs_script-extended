@@ -40,7 +40,7 @@ export interface DmxFile {
     elements: DmxElement[]
 }
 
-const enum DmxType {
+enum DmxType {
     Element = 1,
     Int = 2,
     Float = 3,
@@ -106,6 +106,15 @@ class ElementRef {
     constructor(readonly index: number) {}
 }
 
+/** Attribute values as they exist mid-parse, before element references are resolved. */
+type MutableAttributes = Record<string, DmxValue | ElementRef | (DmxValue | ElementRef)[]>
+
+interface ParsingElement {
+    type: string
+    name: string
+    attributes: MutableAttributes
+}
+
 export const parseDmx = (buffer: Buffer): DmxFile => {
     const headerEnd = buffer.indexOf(0)
     if (headerEnd === -1) throw new Error("Not a DMX file (no header terminator)")
@@ -113,9 +122,12 @@ export const parseDmx = (buffer: Buffer): DmxFile => {
     const match = header.match(/<!--\s*dmx\s+encoding\s+(\w+)\s+(\d+)\s+format\s+(\w+)\s+(\d+)\s*-->/)
     if (!match) throw new Error(`Not a DMX file (bad header: ${header.slice(0, 80)})`)
     const [, encoding, encodingVersionText, format, formatVersionText] = match
+    if (encoding === undefined || encodingVersionText === undefined || format === undefined || formatVersionText === undefined) {
+        throw new Error(`Not a DMX file (bad header: ${header.slice(0, 80)})`)
+    }
     if (encoding !== "binary") throw new Error(`Unsupported DMX encoding "${encoding}" (only binary is supported)`)
     const encodingVersion = Number(encodingVersionText)
-    if (![9].includes(encodingVersion)) throw new Error(`Unsupported binary DMX version ${encodingVersion} (only version 9 is supported)`)
+    if (encodingVersion !== 9) throw new Error(`Unsupported binary DMX version ${encodingVersion} (only version 9 is supported)`)
 
     const cursor = new Cursor(buffer)
     cursor.pos = headerEnd + 1 // past the null terminator that ends the header line
@@ -179,7 +191,7 @@ export const parseDmx = (buffer: Buffer): DmxFile => {
         }
     }
 
-    const readAttributes = (target: Record<string, DmxValue | ElementRef | (DmxValue | ElementRef)[]>, inlineStrings: boolean): void => {
+    const readAttributes = (target: MutableAttributes, inlineStrings: boolean): void => {
         const count = cursor.int32()
         for (let i = 0; i < count; i++) {
             const name = inlineStrings ? cursor.cstring() : readDictString()
@@ -230,7 +242,7 @@ export const parseDmx = (buffer: Buffer): DmxFile => {
     // Prefix elements (binary v9+): attribute blocks with inline strings.
     const prefixCount = cursor.int32()
     for (let i = 0; i < prefixCount; i++) {
-        const throwaway: Record<string, DmxValue | ElementRef | (DmxValue | ElementRef)[]> = {}
+        const throwaway: MutableAttributes = {}
         readAttributes(throwaway, true)
     }
 
@@ -241,36 +253,38 @@ export const parseDmx = (buffer: Buffer): DmxFile => {
 
     // Element headers
     const elementCount = cursor.int32()
-    const elements: DmxElement[] = new Array(elementCount)
+    const elements: ParsingElement[] = []
     for (let i = 0; i < elementCount; i++) {
         const type = readDictString()
         const name = readDictString()
         cursor.skip(16) // guid
-        elements[i] = { type, name, attributes: {} }
+        elements.push({ type, name, attributes: {} })
     }
 
     // Element bodies
-    for (let i = 0; i < elementCount; i++) {
-        readAttributes(elements[i]!.attributes as Record<string, DmxValue | ElementRef | (DmxValue | ElementRef)[]>, false)
+    for (const element of elements) {
+        readAttributes(element.attributes, false)
     }
 
-    // Resolve element references in place.
+    // Resolve element references in place. `resolved` narrows ParsingElement to DmxElement:
+    // after this loop no ElementRef values remain anywhere in the attribute records.
+    const resolved = elements as DmxElement[]
     for (const element of elements) {
-        const attributes = element.attributes as Record<string, DmxValue | ElementRef | (DmxValue | ElementRef)[]>
+        const attributes = element.attributes
         for (const key of Object.keys(attributes)) {
             const value = attributes[key]
             if (value instanceof ElementRef) {
-                attributes[key] = elements[value.index] ?? null
+                attributes[key] = resolved[value.index] ?? null
             } else if (Array.isArray(value) && value.some(item => item instanceof ElementRef)) {
-                attributes[key] = value.map(item => (item instanceof ElementRef ? (elements[item.index] ?? null) : item)) as DmxValue
+                attributes[key] = value.map(item => (item instanceof ElementRef ? (resolved[item.index] ?? null) : item))
             }
         }
     }
 
     return {
-        format: format!,
+        format,
         formatVersion: Number(formatVersionText),
         encodingVersion,
-        elements
+        elements: resolved
     }
 }

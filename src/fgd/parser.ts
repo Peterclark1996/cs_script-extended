@@ -42,11 +42,7 @@ export interface FgdFile {
     excludes: string[]
 }
 
-type Token =
-    | { kind: "ident"; value: string }
-    | { kind: "string"; value: string }
-    | { kind: "number"; value: string }
-    | { kind: "punct"; value: string }
+type Token = { kind: "ident"; value: string } | { kind: "string"; value: string } | { kind: "number"; value: string } | { kind: "punct"; value: string }
 
 const isIdentStart = (c: string) => /[A-Za-z_%$]/.test(c)
 const isIdentPart = (c: string) => /[A-Za-z0-9_.%$-]/.test(c)
@@ -57,7 +53,7 @@ export const tokenize = (source: string): Token[] => {
     const n = source.length
 
     while (i < n) {
-        const c = source[i]!
+        const c = source.charAt(i)
 
         if (c === " " || c === "\t" || c === "\r" || c === "\n") {
             i++
@@ -81,11 +77,11 @@ export const tokenize = (source: string): Token[] => {
             continue
         }
 
-        if (/[0-9]/.test(c) || (c === "-" && /[0-9.]/.test(source[i + 1] ?? ""))) {
+        if (/[0-9]/.test(c) || (c === "-" && /[0-9.]/.test(source.charAt(i + 1)))) {
             let value = c
             i++
-            while (i < n && /[0-9.]/.test(source[i]!)) {
-                value += source[i]
+            while (i < n && /[0-9.]/.test(source.charAt(i))) {
+                value += source.charAt(i)
                 i++
             }
             tokens.push({ kind: "number", value })
@@ -95,8 +91,8 @@ export const tokenize = (source: string): Token[] => {
         if (isIdentStart(c)) {
             let value = c
             i++
-            while (i < n && isIdentPart(source[i]!)) {
-                value += source[i]
+            while (i < n && isIdentPart(source.charAt(i))) {
+                value += source.charAt(i)
                 i++
             }
             tokens.push({ kind: "ident", value })
@@ -128,11 +124,14 @@ class TokenStream {
 
     /** Consume a string, following '+' concatenations. Returns undefined if next token is not a string. */
     readString(): string | undefined {
-        if (this.peek()?.kind !== "string") return undefined
-        let value = this.next()!.value
+        const first = this.peek()
+        if (first?.kind !== "string") return undefined
+        this.next()
+        let value = first.value
         while (this.isPunct("+") && this.peek(1)?.kind === "string") {
             this.next() // +
-            value += this.next()!.value
+            const part = this.next()
+            if (part?.kind === "string") value += part.value
         }
         return value
     }
@@ -154,8 +153,9 @@ class TokenStream {
         const close = { "(": ")", "[": "]", "{": "}" }[open.value]
         if (!close) return
         let depth = 1
-        while (!this.done && depth > 0) {
-            const t = this.next()!
+        while (depth > 0) {
+            const t = this.next()
+            if (!t) return
             if (t.kind === "punct") {
                 if (t.value === open.value) depth++
                 else if (t.value === close) depth--
@@ -169,8 +169,9 @@ const parseClassBody = (ts: TokenStream, cls: FgdClass): void => {
     if (!ts.isPunct("[")) return
     ts.next() // [
 
-    while (!ts.done && !ts.isPunct("]")) {
-        const t = ts.peek()!
+    while (!ts.isPunct("]")) {
+        const t = ts.peek()
+        if (!t) break
 
         if (t.kind === "ident" && (t.value === "input" || t.value === "output")) {
             const io = t.value
@@ -246,8 +247,9 @@ const parseClassHeader = (ts: TokenStream, cls: FgdClass): void => {
         if (ts.isIdent("base") && ts.isPunct("(", 1)) {
             ts.next() // base
             ts.next() // (
-            while (!ts.done && !ts.isPunct(")")) {
-                const t = ts.next()!
+            while (!ts.isPunct(")")) {
+                const t = ts.next()
+                if (!t) break
                 if (t.kind === "ident") cls.bases.push(t.value)
             }
             ts.next() // )

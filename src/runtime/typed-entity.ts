@@ -26,11 +26,14 @@ export const isFireParams = (value: unknown): value is FireParams => {
     return keys.every(key => FIRE_PARAM_KEYS.has(key))
 }
 
-export const unwrap = <T extends Entity>(entity: T | TypedEntity<T> | undefined): T | undefined =>
-    entity instanceof TypedEntity ? entity.raw : entity
+/** Get the native entity out of a wrapper (or pass a native entity straight through). */
+export function unwrap<T extends Entity>(entity: T | TypedEntity<T>): T
+export function unwrap<T extends Entity>(entity: T | TypedEntity<T> | undefined): T | undefined
+export function unwrap<T extends Entity>(entity: T | TypedEntity<T> | undefined): T | undefined {
+    return entity instanceof TypedEntity ? entity.raw : entity
+}
 
-const isAngleObject = (value: unknown): value is QAngle =>
-    typeof value === "object" && value !== null && "pitch" in value && "yaw" in value && "roll" in value
+const isAngleObject = (value: unknown): value is QAngle => typeof value === "object" && value !== null && "pitch" in value && "yaw" in value && "roll" in value
 
 /** Convert extended input values to something the native EntFire accepts. */
 export const toNativeInputValue = (value: InputValue | undefined): NativeInputValue => {

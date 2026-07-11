@@ -24,10 +24,15 @@ const flagValue = (flag: string): string | undefined => {
     return index >= 0 ? args[index + 1] : undefined
 }
 
+const resolvedFlag = (flag: string): string | undefined => {
+    const value = flagValue(flag)
+    return value === undefined ? undefined : path.resolve(projectDir, value)
+}
+
 const typegenOptions = {
     projectDir,
-    mapsDir: flagValue("--maps") ? path.resolve(projectDir, flagValue("--maps")!) : undefined,
-    outFile: flagValue("--out") ? path.resolve(projectDir, flagValue("--out")!) : undefined
+    mapsDir: resolvedFlag("--maps"),
+    outFile: resolvedFlag("--out")
 }
 
 const rollupEntry = (): string => {

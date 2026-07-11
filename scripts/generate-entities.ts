@@ -116,8 +116,14 @@ const generate = (classes: ResolvedEntityClass[]): string => {
         interfaceNames.set(cls.name, interfaceName)
     }
 
+    const interfaceNameOf = (classname: string): string => {
+        const interfaceName = interfaceNames.get(classname)
+        if (interfaceName === undefined) throw new Error(`No interface name generated for classname "${classname}"`)
+        return interfaceName
+    }
+
     for (const cls of classes) {
-        const interfaceName = interfaceNames.get(cls.name)!
+        const interfaceName = interfaceNameOf(cls.name)
         if (cls.description) lines.push(`/** ${escapeJsDoc(cls.description)} */`)
         lines.push(`export interface ${interfaceName} extends TypedEntity {`)
         lines.push(`    readonly __entityClass?: "${cls.name}"`)
@@ -142,7 +148,7 @@ const generate = (classes: ResolvedEntityClass[]): string => {
 
     lines.push("export interface EntityClassNameMap {")
     for (const cls of classes) {
-        lines.push(`    "${cls.name}": ${interfaceNames.get(cls.name)!}`)
+        lines.push(`    "${cls.name}": ${interfaceNameOf(cls.name)}`)
     }
     lines.push("}")
     lines.push("")

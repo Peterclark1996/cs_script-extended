@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { parseFgd } from "../src/fgd/parser.js"
+import { type FgdClass, type FgdFile, parseFgd } from "../src/fgd/parser.js"
 
 const SAMPLE = `
 // comment
@@ -30,20 +30,26 @@ const SAMPLE = `
 @exclude excluded_thing
 `
 
+const classNamed = (file: FgdFile, name: string): FgdClass => {
+    const cls = file.classes.find(candidate => candidate.name === name)
+    if (!cls) throw new Error(`class "${name}" not found in parsed FGD`)
+    return cls
+}
+
 describe("fgd parser", () => {
     test("parses classes, inheritance, inputs, outputs, excludes", () => {
         const file = parseFgd(SAMPLE)
         expect(file.excludes).toEqual(["excluded_thing"])
 
-        const relay = file.classes.find(cls => cls.name === "logic_relay")!
+        const relay = classNamed(file, "logic_relay")
         expect(relay.kind).toBe("PointClass")
         expect(relay.bases).toEqual(["Targetname"])
         expect(relay.description).toBe("A relay. More text.")
         expect(relay.inputs.map(input => input.name)).toEqual(["Trigger", "SetSpeed"])
-        expect(relay.inputs[1]!.type).toBe("float")
+        expect(relay.inputs.at(1)?.type).toBe("float")
         expect(relay.outputs.map(output => output.name)).toEqual(["OnTrigger"])
 
-        const targetname = file.classes.find(cls => cls.name === "Targetname")!
+        const targetname = classNamed(file, "Targetname")
         expect(targetname.bases).toEqual(["GameEntity"])
         expect(targetname.inputs.map(input => input.name)).toEqual(["SetName"])
     })

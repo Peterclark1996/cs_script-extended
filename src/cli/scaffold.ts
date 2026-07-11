@@ -86,31 +86,48 @@ interface ScaffoldResult {
     updated: string[]
 }
 
+/** The subset of package.json this scaffold reads and writes. Unknown fields are preserved. */
+interface PackageJson {
+    name?: string
+    private?: boolean
+    type?: string
+    scripts?: Record<string, string>
+    dependencies?: Record<string, string>
+    devDependencies?: Record<string, string>
+    [key: string]: unknown
+}
+
 export const scaffoldProject = (projectDir: string): ScaffoldResult => {
     const result: ScaffoldResult = { created: [], updated: [] }
     const version = frameworkVersion()
 
     // package.json - create or merge non-destructively
     const packageJsonPath = path.join(projectDir, "package.json")
-    const packageJson: Record<string, unknown> = fs.existsSync(packageJsonPath)
-        ? (JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as Record<string, unknown>)
-        : {}
     const isNew = !fs.existsSync(packageJsonPath)
+    const packageJson: PackageJson = isNew ? {} : (JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as PackageJson)
 
-    if (isNew) packageJson["name"] = path.basename(projectDir).toLowerCase().replace(/[^a-z0-9-_]/g, "-")
-    packageJson["private"] = packageJson["private"] ?? true
-    packageJson["type"] = "module"
+    if (isNew) {
+        packageJson.name = path
+            .basename(projectDir)
+            .toLowerCase()
+            .replace(/[^a-z0-9-_]/g, "-")
+    }
+    packageJson.private = packageJson.private ?? true
+    packageJson.type = "module"
 
-    const scripts = (packageJson["scripts"] = (packageJson["scripts"] as Record<string, string> | undefined) ?? {})
-    scripts["dev"] = scripts["dev"] ?? "cs_script-extended dev"
-    scripts["build"] = scripts["build"] ?? "cs_script-extended build"
-    scripts["typegen"] = scripts["typegen"] ?? "cs_script-extended typegen"
+    const scripts = packageJson.scripts ?? {}
+    packageJson.scripts = scripts
+    scripts.dev = scripts.dev ?? "cs_script-extended dev"
+    scripts.build = scripts.build ?? "cs_script-extended build"
+    scripts.typegen = scripts.typegen ?? "cs_script-extended typegen"
 
-    const dependencies = (packageJson["dependencies"] = (packageJson["dependencies"] as Record<string, string> | undefined) ?? {})
+    const dependencies = packageJson.dependencies ?? {}
+    packageJson.dependencies = dependencies
     dependencies["cs_script-extended"] = dependencies["cs_script-extended"] ?? `^${version}`
     dependencies["@s2ze/math"] = dependencies["@s2ze/math"] ?? "^2.20.2"
 
-    const devDependencies = (packageJson["devDependencies"] = (packageJson["devDependencies"] as Record<string, string> | undefined) ?? {})
+    const devDependencies = packageJson.devDependencies ?? {}
+    packageJson.devDependencies = devDependencies
     const wantedDevDeps: Record<string, string> = {
         "@rollup/plugin-commonjs": "^28.0.9",
         "@rollup/plugin-node-resolve": "^16.0.3",

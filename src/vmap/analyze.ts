@@ -1,6 +1,6 @@
 import * as fs from "node:fs"
 import * as path from "node:path"
-import { parseDmx, type DmxElement } from "./dmx.js"
+import { type DmxElement, parseDmx } from "./dmx.js"
 
 export interface MapAnalysis {
     /** Files that contributed to this analysis. */
@@ -12,9 +12,9 @@ export interface MapAnalysis {
 }
 
 const entityPropertiesOf = (element: DmxElement): Record<string, unknown> | undefined => {
-    const props = element.attributes["entity_properties"]
-    if (props && typeof props === "object" && !Array.isArray(props) && "attributes" in props) {
-        return (props as DmxElement).attributes as Record<string, unknown>
+    const props = element.attributes.entity_properties
+    if (props !== null && props !== undefined && typeof props === "object" && !Array.isArray(props)) {
+        return props.attributes
     }
     return undefined
 }
@@ -34,20 +34,19 @@ export const analyzeVmap = (buffer: Buffer, source: string, analysis?: MapAnalys
     result.sources.push(source)
 
     const dmx = parseDmx(buffer)
-    const templateElements: Record<string, unknown>[] = []
+    const templateElements: { templateName: string; props: Record<string, unknown> }[] = []
 
     for (const element of dmx.elements) {
         const props = entityPropertiesOf(element)
         if (!props) continue
-        const classname = typeof props["classname"] === "string" ? props["classname"] : undefined
+        const classname = typeof props.classname === "string" ? props.classname : undefined
         if (!classname) continue
-        const targetname = typeof props["targetname"] === "string" ? props["targetname"] : undefined
+        const targetname = typeof props.targetname === "string" ? props.targetname : undefined
         if (targetname) addEntity(result, targetname, classname)
-        if (classname === "point_template" && targetname) templateElements.push(props)
+        if (classname === "point_template" && targetname) templateElements.push({ templateName: targetname, props })
     }
 
-    for (const props of templateElements) {
-        const templateName = props["targetname"] as string
+    for (const { templateName, props } of templateElements) {
         let children = result.templates.get(templateName)
         if (!children) {
             children = new Map()

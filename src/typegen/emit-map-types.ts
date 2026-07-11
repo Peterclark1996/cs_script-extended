@@ -2,8 +2,7 @@ import type { MapAnalysis } from "../vmap/analyze.js"
 
 const quote = (text: string): string => JSON.stringify(text)
 
-const classnamesToType = (classnames: Set<string>): string =>
-    classnames.size === 0 ? "string" : [...classnames].sort().map(quote).join(" | ")
+const classnamesToType = (classnames: Set<string>): string => (classnames.size === 0 ? "string" : [...classnames].sort().map(quote).join(" | "))
 
 /**
  * Emit the declaration file that plugs the analyzed map data into the
