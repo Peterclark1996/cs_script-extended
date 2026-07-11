@@ -1,0 +1,257 @@
+import { Euler, Vec3 } from "@s2ze/math"
+import type { Entity, EntityDamage, InputValue as NativeInputValue, QAngle } from "cs_script/point_script"
+import { Instance as Native } from "cs_script/point_script"
+import type { OutputNamesOf } from "./registry.js"
+
+/** Anything shaped like a position/direction. `Vec3` from `@s2ze/math` and Valve's `Vector` both qualify. */
+export type VectorInput = { x: number; y: number; z: number }
+/** Anything shaped like an angle. `Euler` from `@s2ze/math` and Valve's `QAngle` both qualify, as do `{x,y,z}` rotation vectors and `"pitch yaw roll"` strings. */
+export type AngleInput = { pitch: number; yaw: number; roll: number } | { x: number; y: number; z: number } | string
+export type ColorInput = { r: number; g: number; b: number; a?: number } | string
+/** Values that can be passed through the entity I/O system. */
+export type InputValue = NativeInputValue | { pitch: number; yaw: number; roll: number }
+
+/** Optional extras for firing an entity input. */
+export interface FireParams {
+    caller?: Entity | TypedEntity
+    activator?: Entity | TypedEntity
+    delay?: number
+}
+
+const FIRE_PARAM_KEYS = new Set(["caller", "activator", "delay"])
+
+export const isFireParams = (value: unknown): value is FireParams => {
+    if (typeof value !== "object" || value === null) return false
+    const keys = Object.keys(value)
+    return keys.every(key => FIRE_PARAM_KEYS.has(key))
+}
+
+export const unwrap = <T extends Entity>(entity: T | TypedEntity<T> | undefined): T | undefined =>
+    entity instanceof TypedEntity ? entity.raw : entity
+
+const isAngleObject = (value: unknown): value is QAngle =>
+    typeof value === "object" && value !== null && "pitch" in value && "yaw" in value && "roll" in value
+
+/** Convert extended input values to something the native EntFire accepts. */
+export const toNativeInputValue = (value: InputValue | undefined): NativeInputValue => {
+    if (isAngleObject(value)) return `${value.pitch} ${value.yaw} ${value.roll}`
+    return value
+}
+
+export const toQAngle = (angle: AngleInput | undefined): QAngle | undefined => {
+    if (angle === undefined) return undefined
+    if (typeof angle === "string") {
+        const [pitch = 0, yaw = 0, roll = 0] = angle.split(/\s+/).map(Number)
+        return { pitch, yaw, roll }
+    }
+    if ("pitch" in angle) return angle
+    return { pitch: angle.x, yaw: angle.y, roll: angle.z }
+}
+
+export interface TeleportArgs {
+    position?: VectorInput
+    angles?: AngleInput
+    velocity?: VectorInput
+    angularVelocity?: VectorInput
+}
+
+/**
+ * The runtime wrapper around a native cs_script Entity.
+ *
+ * All vector/angle results come back as `Vec3`/`Euler` from `@s2ze/math`.
+ * Any method that is not defined here (or on the underlying native entity)
+ * is treated as an entity input and fired via `EntFireAtTarget` - the
+ * generated FGD types describe exactly which inputs each entity class has.
+ */
+export class TypedEntity<TRaw extends Entity = Entity> {
+    readonly raw: TRaw
+
+    constructor(raw: TRaw) {
+        this.raw = raw
+    }
+
+    /** Fire an arbitrary input on this entity via the I/O system. */
+    Input(input: string, value?: InputValue, params?: FireParams): void {
+        Native.EntFireAtTarget({
+            target: this.raw,
+            input,
+            value: toNativeInputValue(value),
+            caller: unwrap(params?.caller),
+            activator: unwrap(params?.activator),
+            delay: params?.delay
+        })
+    }
+
+    /** Connect one of this entity's outputs to a callback. Returns a connection id for `Instance.DisconnectOutput`. */
+    ConnectOutput(
+        output: OutputNamesOf<this>,
+        callback: (inputData: { value?: NativeInputValue; caller?: Entity; activator?: Entity }) => void
+    ): number | undefined {
+        return Native.ConnectOutput(this.raw, output as string, callback)
+    }
+
+    IsValid(): boolean {
+        return this.raw.IsValid()
+    }
+    GetAbsOrigin(): Vec3 {
+        return new Vec3(this.raw.GetAbsOrigin())
+    }
+    GetLocalOrigin(): Vec3 {
+        return new Vec3(this.raw.GetLocalOrigin())
+    }
+    GetAbsAngles(): Euler {
+        return new Euler(this.raw.GetAbsAngles())
+    }
+    GetLocalAngles(): Euler {
+        return new Euler(this.raw.GetLocalAngles())
+    }
+    GetAbsVelocity(): Vec3 {
+        return new Vec3(this.raw.GetAbsVelocity())
+    }
+    GetLocalVelocity(): Vec3 {
+        return new Vec3(this.raw.GetLocalVelocity())
+    }
+    GetAbsAngularVelocity(): Vec3 {
+        return new Vec3(this.raw.GetAbsAngularVelocity())
+    }
+    GetLocalAngularVelocity(): Vec3 {
+        return new Vec3(this.raw.GetLocalAngularVelocity())
+    }
+    GetEyeAngles(): Euler {
+        return new Euler(this.raw.GetEyeAngles())
+    }
+    GetEyePosition(): Vec3 {
+        return new Vec3(this.raw.GetEyePosition())
+    }
+    /**
+     * Update the physics state of this entity (native `Teleport`).
+     * Some entities (e.g. `point_teleport`) also have a parameterless `Teleport` *input*;
+     * calling this with no arguments fires that input instead.
+     */
+    Teleport(newValues?: TeleportArgs, params?: FireParams): void {
+        if (newValues === undefined) {
+            this.Input("Teleport", undefined, params)
+            return
+        }
+        this.raw.Teleport({
+            position: newValues.position,
+            angles: toQAngle(newValues.angles),
+            velocity: newValues.velocity,
+            angularVelocity: newValues.angularVelocity
+        })
+    }
+    GetClassName(): string {
+        return this.raw.GetClassName()
+    }
+    GetEntityName(): string {
+        return this.raw.GetEntityName()
+    }
+    SetEntityName(name: string): void {
+        this.raw.SetEntityName(name)
+    }
+    GetOwner(): AnyEntity | undefined {
+        const owner = this.raw.GetOwner()
+        return owner ? wrap(owner) : undefined
+    }
+    SetOwner(owner: Entity | TypedEntity | undefined): void {
+        this.raw.SetOwner(unwrap(owner))
+    }
+    GetParent(): AnyEntity | undefined {
+        const parent = this.raw.GetParent()
+        return parent ? wrap(parent) : undefined
+    }
+    /**
+     * Set this entity's movement parent.
+     * Pass an entity to use the native immediate SetParent, or a target name string to fire the SetParent input.
+     */
+    SetParent(parent: Entity | TypedEntity | string | undefined, params?: FireParams): void {
+        if (typeof parent === "string") {
+            this.Input("SetParent", parent, params)
+            return
+        }
+        this.raw.SetParent(unwrap(parent))
+    }
+    GetTeamNumber(): number {
+        return this.raw.GetTeamNumber()
+    }
+    GetHealth(): number {
+        return this.raw.GetHealth()
+    }
+    SetHealth(health: number): void {
+        this.raw.SetHealth(health)
+    }
+    GetMaxHealth(): number {
+        return this.raw.GetMaxHealth()
+    }
+    SetMaxHealth(health: number): void {
+        this.raw.SetMaxHealth(health)
+    }
+    IsAlive(): boolean {
+        return this.raw.IsAlive()
+    }
+    IsWorld(): boolean {
+        return this.raw.IsWorld()
+    }
+    GetGroundEntity(): AnyEntity | undefined {
+        const ground = this.raw.GetGroundEntity()
+        return ground ? wrap(ground) : undefined
+    }
+    TakeDamage(damage: Omit<EntityDamage, "inflictor" | "attacker"> & { inflictor?: Entity | TypedEntity; attacker?: Entity | TypedEntity }): number {
+        return this.raw.TakeDamage({
+            ...damage,
+            inflictor: unwrap(damage.inflictor),
+            attacker: unwrap(damage.attacker)
+        })
+    }
+    Kill(): void {
+        this.raw.Kill()
+    }
+    Remove(): void {
+        this.raw.Remove()
+    }
+}
+
+/**
+ * A TypedEntity with no compile-time class information.
+ * At runtime any method call still works (unknown methods fire the input of the same name);
+ * use `.Input(...)` when the input is not statically known.
+ */
+export type AnyEntity = TypedEntity & {
+    readonly __entityClass?: string
+}
+
+/** Methods on TypedEntity that must never be treated as entity inputs. */
+const wrapperCache = new WeakMap<Entity, AnyEntity>()
+
+const proxyHandler: ProxyHandler<TypedEntity> = {
+    get(target, prop, receiver) {
+        if (prop in target) return Reflect.get(target, prop, receiver)
+        const raw = target.raw as unknown as Record<PropertyKey, unknown>
+        const rawValue = raw[prop]
+        if (typeof rawValue === "function") return (rawValue as (...args: unknown[]) => unknown).bind(target.raw)
+        if (rawValue !== undefined) return rawValue
+        if (typeof prop !== "string") return undefined
+        // Unknown member: treat the call as firing the entity input of the same name.
+        return (a?: unknown, b?: unknown) => {
+            if (b !== undefined) {
+                target.Input(prop, a as InputValue, b as FireParams)
+            } else if (isFireParams(a)) {
+                target.Input(prop, undefined, a)
+            } else {
+                target.Input(prop, a as InputValue)
+            }
+        }
+    }
+}
+
+/**
+ * Wrap a native entity in a TypedEntity proxy.
+ * Wrappers are cached per entity, so `wrap(e) === wrap(e)` always holds.
+ */
+export const wrap = <TRaw extends Entity>(raw: TRaw): AnyEntity => {
+    const cached = wrapperCache.get(raw)
+    if (cached) return cached
+    const proxy = new Proxy(new TypedEntity(raw), proxyHandler) as AnyEntity
+    wrapperCache.set(raw, proxy)
+    return proxy
+}
