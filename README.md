@@ -129,4 +129,12 @@ bun test                    # unit tests (FGD parser, runtime wrapper)
 bun scripts/debug-vmap.ts <file.vmap>   # inspect a vmap's DMX structure
 ```
 
-Publish with `npm publish` - the `bunx cs_script-extended init` flow works once the package is on the registry.
+## Releasing
+
+CI (`.github/workflows/ci.yml`) lints, tests and builds every push and pull request. On pushes to `main` it additionally publishes to npm - but only when `version` in `package.json` is not already on the registry. So releasing is just: bump the version, merge to `main`.
+
+One repository secret is required for publishing (Settings → Secrets and variables → Actions):
+
+| Secret | What it is |
+| --- | --- |
+| `NPM_TOKEN` | An npm access token with permission to publish this package (npmjs.com → Access Tokens → Generate New Token → Automation) |
