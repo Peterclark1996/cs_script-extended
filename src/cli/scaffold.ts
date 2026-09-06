@@ -60,6 +60,14 @@ export default targets.map(({ input, output }) => ({
     ],
     onwarn: (warning, defaultHandler) => {
         if (warning.code === "CIRCULAR_DEPENDENCY") return
+        if (warning.code === "UNRESOLVED_IMPORT") {
+            // CS2 only allows importing "cs_script/point_script" - anything else left
+            // as a bare import in the output crashes the script at load time.
+            throw new Error(
+                \`\${warning.message}. CS2 scripts can only import "cs_script/point_script", \` +
+                    \`so every other module must be installed and bundled. Try: bun add \${warning.exporter}\`
+            )
+        }
         defaultHandler(warning)
     }
 }))
@@ -125,6 +133,11 @@ export const scaffoldProject = (projectDir: string): ScaffoldResult => {
     packageJson.dependencies = dependencies
     dependencies["cs_script-extended"] = dependencies["cs_script-extended"] ?? `^${version}`
     dependencies["@s2ze/math"] = dependencies["@s2ze/math"] ?? "^2.20.2"
+    // @s2ze/math imports @s2ze/debug at runtime but only declares it as a devDependency,
+    // so it must be installed explicitly for the bundler to resolve it.
+    dependencies["@s2ze/debug"] = dependencies["@s2ze/debug"] ?? "^2.20.3"
+    dependencies["@s2ze/scheduler"] = dependencies["@s2ze/scheduler"] ?? "^2.20.3"
+    dependencies["@s2ze/types"] = dependencies["@s2ze/types"] ?? "^2.20.3"
 
     const devDependencies = packageJson.devDependencies ?? {}
     packageJson.devDependencies = devDependencies

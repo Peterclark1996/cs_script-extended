@@ -99,7 +99,7 @@ export interface ForceSpawnTemplateParams<T extends TemplateNameArg> {
     /** The targetname of a point_template in the map. */
     template: T
     origin?: VectorInput
-    angle?: AngleInput
+    angles?: AngleInput
 }
 
 const convertTraceResult = (result: NativeTraceResult): TraceResult => ({
@@ -444,22 +444,6 @@ export class ExtendedInstance {
 
     // ------------------------------------------------------------- templates
 
-    private templateCache = new Map<string, PointTemplate>()
-
-    private findTemplate(name: string): PointTemplate | undefined {
-        const cached = this.templateCache.get(name)
-        if (cached?.IsValid()) return cached
-        this.templateCache.delete(name)
-        for (const entity of Native.FindEntitiesByClass("point_template")) {
-            if (entity.GetEntityName() === name) {
-                const template = entity as PointTemplate
-                this.templateCache.set(name, template)
-                return template
-            }
-        }
-        return undefined
-    }
-
     /**
      * Spawn a precached point_template by name.
      *
@@ -474,12 +458,17 @@ export class ExtendedInstance {
      * ```
      */
     ForceSpawnTemplate<T extends TemplateNameArg>(params: ForceSpawnTemplateParams<T>): SpawnedTemplate<T> | undefined {
-        const template = this.findTemplate(params.template)
-        if (!template) {
+        const found = Native.FindEntityByName(params.template)
+        if (!found) {
             Native.Msg(`[cs_script-extended] ForceSpawnTemplate: point_template "${params.template}" was not found in the map`)
             return undefined
         }
-        const spawned = template.ForceSpawn(params.origin, toQAngle(params.angle))
+        if (found.GetClassName() !== "point_template") {
+            Native.Msg(`[cs_script-extended] ForceSpawnTemplate: entity "${params.template}" is a ${found.GetClassName()}, not a point_template`)
+            return undefined
+        }
+        const template = found as PointTemplate
+        const spawned = template.ForceSpawn(params.origin, toQAngle(params.angles))
         if (!spawned) {
             Native.Msg(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" did not spawn any entities`)
             return undefined

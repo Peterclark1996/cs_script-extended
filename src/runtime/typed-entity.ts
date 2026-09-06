@@ -180,8 +180,16 @@ export class TypedEntity<TRaw extends Entity = Entity> {
     GetHealth(): number {
         return this.raw.GetHealth()
     }
-    SetHealth(health: number): void {
-        this.raw.SetHealth(health)
+    /**
+     * Set this entity's health (native `SetHealth`).
+     * Pass params (e.g. `{ delay: 5 }`) to fire the `SetHealth` input via the I/O system instead.
+     */
+    SetHealth(health: number, params?: FireParams): void {
+        if (params === undefined) {
+            this.raw.SetHealth(health)
+            return
+        }
+        this.Input("SetHealth", health, params)
     }
     GetMaxHealth(): number {
         return this.raw.GetMaxHealth()
@@ -206,8 +214,16 @@ export class TypedEntity<TRaw extends Entity = Entity> {
             attacker: unwrap(damage.attacker)
         })
     }
-    Kill(): void {
-        this.raw.Kill()
+    /**
+     * Remove this entity from the world by firing the `Kill` input via the I/O system.
+     * Optionally pass params, e.g. `{ delay: 5 }`.
+     *
+     * Always uses entity I/O rather than the native `Entity.Kill()` method: the native call
+     * silently fails to remove some entity types (e.g. `info_spawngroup_landmark`) where the
+     * input works. Use `.raw.Kill()` if you need the immediate native call.
+     */
+    Kill(params?: FireParams): void {
+        this.Input("Kill", undefined, params)
     }
     Remove(): void {
         this.raw.Remove()

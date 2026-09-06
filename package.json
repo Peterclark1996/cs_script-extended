@@ -26,6 +26,10 @@
             "types": "./dist/runtime/index.d.ts",
             "default": "./dist/runtime/index.js"
         },
+        "./vmap": {
+            "types": "./dist/vmap/index.d.ts",
+            "default": "./dist/vmap/index.js"
+        },
         "./package.json": "./package.json"
     },
     "files": [

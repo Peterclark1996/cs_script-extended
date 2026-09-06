@@ -36,6 +36,9 @@ export class FakeEntity {
     GetHealth() {
         return 100
     }
+    SetHealth(health: number) {
+        fired.push({ input: "__nativeSetHealth", target: this, value: health })
+    }
     Kill() {
         fired.push({ input: "__nativeKill", target: this })
     }

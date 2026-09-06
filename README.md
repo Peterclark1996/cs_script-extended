@@ -68,7 +68,7 @@ door?.Close()
 const spawned = Instance.ForceSpawnTemplate({
     template: "my_effect_template",
     origin: new Vec3(0, 0, 128),
-    angle: new Euler(0, 90, 0)
+    angles: new Euler(0, 90, 0)
 })
 if (spawned) {
     spawned.my_effect_particle.Start()                    // InfoParticleSystem, typed from the vmap

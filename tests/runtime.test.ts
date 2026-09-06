@@ -94,10 +94,30 @@ describe("wrap proxy", () => {
         expect(wrapped instanceof TypedEntity).toBe(true)
     })
 
-    test("Kill() uses the native method, not an input", () => {
+    test("Kill() always fires the Kill input via the I/O system, never the native method", () => {
         const entity = asEntity(new FakeEntity("thing"))
         wrap(entity).Kill()
+        wrap(entity).Kill({ delay: 5 })
+        expect(fired).toEqual([
+            { target: entity, input: "Kill", value: undefined, caller: undefined, activator: undefined, delay: undefined },
+            { target: entity, input: "Kill", value: undefined, caller: undefined, activator: undefined, delay: 5 }
+        ])
+    })
+
+    test("the native Kill stays reachable via .raw", () => {
+        const entity = asEntity(new FakeEntity("thing"))
+        wrap(entity).raw.Kill()
         expect(fired).toEqual([{ input: "__nativeKill", target: entity }])
+    })
+
+    test("SetHealth() uses the native method, SetHealth(health, params) fires the input", () => {
+        const entity = asEntity(new FakeEntity("thing"))
+        wrap(entity).SetHealth(50)
+        wrap(entity).SetHealth(25, { delay: 2 })
+        expect(fired).toEqual([
+            { input: "__nativeSetHealth", target: entity, value: 50 },
+            { target: entity, input: "SetHealth", value: 25, caller: undefined, activator: undefined, delay: 2 }
+        ])
     })
 })
 
@@ -142,7 +162,7 @@ describe("Instance wrapper", () => {
         ]
         entities.push(template)
 
-        const result = Instance.ForceSpawnTemplate({ template: "my_template", origin: new Vec3(5, 5, 5), angle: new Euler(0, 90, 0) })
+        const result = Instance.ForceSpawnTemplate({ template: "my_template", origin: new Vec3(5, 5, 5), angles: new Euler(0, 90, 0) })
         expect(result).toBeDefined()
         if (!result) return
         expect(Object.keys(result).sort()).toEqual(["allEntities", "child_door", "child_particle"])
