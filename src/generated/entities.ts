@@ -270,6 +270,11 @@ export interface CsmFovOverride extends TypedEntity {
     readonly __entityClass?: "csm_fov_override"
 }
 
+/** Panorama UI that can be controlled by cs_script. See point_script. */
+export interface CustomHudLayout extends TypedEntity {
+    readonly __entityClass?: "custom_hud_layout"
+}
+
 /** A security door. */
 export interface DzDoor extends TypedEntity {
     readonly __entityClass?: "dz_door"
@@ -13252,6 +13257,7 @@ export interface EntityClassNameMap {
     "cs_minimap_boundary": CsMinimapBoundary
     "cs_pet_placement": CsPetPlacement
     "csm_fov_override": CsmFovOverride
+    "custom_hud_layout": CustomHudLayout
     "dz_door": DzDoor
     "end_of_match": EndOfMatch
     "env_blood": EnvBlood
@@ -13596,6 +13602,7 @@ export interface EntityOutputMap {
     "cs_minimap_boundary": never
     "cs_pet_placement": never
     "csm_fov_override": never
+    "custom_hud_layout": never
     "dz_door": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnIgnite" | "OnDestructibleHitGroupDamageLevelChanged" | "OnClose" | "OnOpen" | "OnFullyOpen" | "OnAjarOpen" | "OnFullyClosed" | "OnBlockedClosing" | "OnBlockedOpening" | "OnUnblockedClosing" | "OnUnblockedOpening" | "OnLockedUse"
     "end_of_match": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "env_blood": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"

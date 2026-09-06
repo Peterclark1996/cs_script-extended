@@ -9,7 +9,14 @@ export {
     Euler,
     ExtendedInstance,
     type ForceSpawnTemplateParams,
+    type GrenadeBounceEvent,
     Instance,
+    type PlayerPawnArg,
+    type PlayerTraceConfig,
+    type PlayerTraceResult,
+    type SpawnGrenadeProjectileConfig,
+    type SpawnGrenadeProjectileFromPlayer,
+    type SpawnGrenadeProjectileFromWorld,
     type TraceConfig,
     type TraceResult,
     Vec3
@@ -25,6 +32,7 @@ export {
     TypedEntity,
     unwrap,
     type VectorInput,
+    type WrappedNative,
     wrap
 } from "./typed-entity.js"
 
@@ -46,15 +54,25 @@ export interface MapRegistry {}
 // Convenience re-exports from @s2ze/math
 export { EulerUtils, Vector3Utils } from "@s2ze/math"
 // Convenience re-exports of the native cs_script module's enums and classes.
+//
+// `CustomHudLayout` is deliberately absent: that name belongs to the generated FGD interface for
+// the `custom_hud_layout` entity, which is what the framework hands you and which already carries
+// the native class's methods. The native class itself is re-exported as `NativeCustomHudLayout`.
 export {
     BaseModelEntity,
+    C4,
     CSDamageFlags,
     CSDamageTypes,
     CSGearSlot,
+    CSGrenadeProjectileBase,
+    CSGrenadeType,
     CSHitGroup,
     CSInputs,
     CSLoadoutSlot,
+    CSMoveType,
     CSObserverPawn,
+    CSPlantedC4,
+    CSPlayerCamera,
     CSPlayerController,
     CSPlayerPawn,
     CSRoundEndReason,
@@ -62,6 +80,7 @@ export {
     CSWeaponBase,
     CSWeaponData,
     CSWeaponType,
+    CustomHudLayout as NativeCustomHudLayout,
     Entity,
     PointTemplate
 } from "cs_script/point_script"
@@ -71,6 +90,7 @@ export type {
     InputNamesForName,
     InputNamesOf,
     MapEntityName,
+    NativeClassForClassName,
     OutputNamesOf,
     SpawnedTemplate,
     TemplateName,

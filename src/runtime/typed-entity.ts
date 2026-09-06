@@ -1,5 +1,5 @@
 import { Euler, Vec3 } from "@s2ze/math"
-import type { Entity, EntityDamage, InputValue as NativeInputValue, QAngle } from "cs_script/point_script"
+import type { CSMoveType, Entity, EntityDamage, InputValue as NativeInputValue, QAngle } from "cs_script/point_script"
 import { Instance as Native } from "cs_script/point_script"
 import type { OutputNamesOf } from "./registry.js"
 
@@ -143,6 +143,25 @@ export class TypedEntity<TRaw extends Entity = Entity> {
             angularVelocity: newValues.angularVelocity
         })
     }
+    /**
+     * Move this entity without resetting the client's interpolation history (native `Move`).
+     * Prefer this over `Teleport` for continuous movement - teleporting every tick makes the
+     * entity stutter on clients.
+     */
+    Move(newValues: TeleportArgs): void {
+        this.raw.Move({
+            position: newValues.position,
+            angles: toQAngle(newValues.angles),
+            velocity: newValues.velocity,
+            angularVelocity: newValues.angularVelocity
+        })
+    }
+    GetMoveType(): CSMoveType {
+        return this.raw.GetMoveType()
+    }
+    SetMoveType(moveType: CSMoveType): void {
+        this.raw.SetMoveType(moveType)
+    }
     GetClassName(): string {
         return this.raw.GetClassName()
     }
@@ -231,6 +250,15 @@ export class TypedEntity<TRaw extends Entity = Entity> {
 }
 
 /**
+ * A wrapped native entity: everything `TypedEntity` provides (entity I/O, `Vec3`/`Euler` results)
+ * plus every method of the underlying native class that `TypedEntity` does not already replace.
+ *
+ * This is what `Instance.Wrap` returns, so wrapping a `CSPlayerPawn` keeps `GetCamera()`,
+ * wrapping a `CustomHudLayout` keeps `SetHasClass()`, and so on.
+ */
+export type WrappedNative<TRaw extends Entity> = TypedEntity<TRaw> & Omit<TRaw, keyof TypedEntity>
+
+/**
  * A TypedEntity with no compile-time class information.
  * At runtime any method call still works (unknown methods fire the input of the same name);
  * use `.Input(...)` when the input is not statically known.
@@ -239,8 +267,7 @@ export type AnyEntity = TypedEntity & {
     readonly __entityClass?: string
 }
 
-/** Methods on TypedEntity that must never be treated as entity inputs. */
-const wrapperCache = new WeakMap<Entity, AnyEntity>()
+const wrapperCache = new WeakMap<Entity, TypedEntity>()
 
 const proxyHandler: ProxyHandler<TypedEntity> = {
     get(target, prop, receiver) {
@@ -267,10 +294,11 @@ const proxyHandler: ProxyHandler<TypedEntity> = {
  * Wrap a native entity in a TypedEntity proxy.
  * Wrappers are cached per entity, so `wrap(e) === wrap(e)` always holds.
  */
-export const wrap = <TRaw extends Entity>(raw: TRaw): AnyEntity => {
+export const wrap = <TRaw extends Entity>(raw: TRaw): WrappedNative<TRaw> => {
     const cached = wrapperCache.get(raw)
-    if (cached) return cached
-    const proxy = new Proxy(new TypedEntity(raw), proxyHandler) as AnyEntity
+    if (cached) return cached as WrappedNative<TRaw>
+    // The Proxy forwards every member the native entity has, which is exactly what WrappedNative describes.
+    const proxy = new Proxy(new TypedEntity(raw), proxyHandler) as WrappedNative<TRaw>
     wrapperCache.set(raw, proxy)
     return proxy
 }

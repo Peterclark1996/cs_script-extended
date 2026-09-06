@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test"
 import type { Entity } from "cs_script/point_script"
-import { asEntity, entities, FakeEntity, FakePointTemplate, fakeNative, fired } from "./native-mock.js"
+import { asEntity, emit, entities, eventHandlers, FakeCustomHudLayout, FakeEntity, FakePointTemplate, fakeNative, fired } from "./native-mock.js"
 
 class StubEntity {}
 mock.module("cs_script/point_script", () => ({
@@ -13,6 +13,13 @@ mock.module("cs_script/point_script", () => ({
     CSObserverPawn: class extends StubEntity {},
     CSPlayerPawn: class extends StubEntity {},
     PointTemplate: class extends StubEntity {},
+    C4: class extends StubEntity {},
+    CSGrenadeProjectileBase: class extends StubEntity {},
+    CSPlantedC4: class extends StubEntity {},
+    CSPlayerCamera: class extends StubEntity {},
+    CustomHudLayout: class extends StubEntity {},
+    CSGrenadeType: { HE: 0, FLASHBANG: 1, MOLOTOV: 2, INCENDIARY: 3, DECOY: 4, SMOKE: 5 },
+    CSMoveType: { INVALID: -1, NONE: 0, WALK: 1, FLYGRAVITY: 2, VPHYSICS: 3, NOCLIP: 4, OBSERVER: 5, LADDER: 6, CUSTOM: 7 },
     CSRoundEndReason: {},
     CSWeaponType: {},
     CSWeaponAttackType: {},
@@ -35,6 +42,7 @@ const inputsOf = (entity: Entity): DynamicInputs => wrap(entity) as unknown as D
 beforeEach(() => {
     fired.length = 0
     entities.length = 0
+    for (const event of Object.keys(eventHandlers)) delete eventHandlers[event]
 })
 
 describe("wrap proxy", () => {
@@ -177,5 +185,105 @@ describe("Instance wrapper", () => {
     test("ForceSpawnTemplate returns undefined for a missing template", () => {
         const result = Instance.ForceSpawnTemplate({ template: "nope" })
         expect(result).toBeUndefined()
+    })
+})
+
+describe("entity movement", () => {
+    test("Move() uses the native Move and converts angles to a QAngle", () => {
+        const entity = asEntity(new FakeEntity("mover"))
+        wrap(entity).Move({ position: new Vec3(1, 2, 3), angles: new Euler(0, 90, 0) })
+        expect(fired).toEqual([
+            {
+                input: "__nativeMove",
+                target: entity,
+                value: { position: new Vec3(1, 2, 3), angles: { pitch: 0, yaw: 90, roll: 0 }, velocity: undefined, angularVelocity: undefined }
+            }
+        ])
+    })
+
+    test('Move() accepts a "pitch yaw roll" string like Teleport does', () => {
+        const entity = asEntity(new FakeEntity("mover"))
+        wrap(entity).Move({ angles: "0 45 0" })
+        expect(fired.at(0)?.value).toEqual({ position: undefined, angles: { pitch: 0, yaw: 45, roll: 0 }, velocity: undefined, angularVelocity: undefined })
+    })
+
+    test("GetMoveType/SetMoveType forward to the native entity", () => {
+        const entity = asEntity(new FakeEntity("mover"))
+        const wrapped = wrap(entity)
+        wrapped.SetMoveType(4)
+        expect(fired).toEqual([{ input: "__nativeSetMoveType", target: entity, value: 4 }])
+        expect(wrapped.GetMoveType()).toBe(4)
+    })
+})
+
+describe("new cs_script APIs", () => {
+    test("Delay forwards to the native Delay and resolves", async () => {
+        await Instance.Delay(2.5)
+        expect(fired).toEqual([{ input: "__delay", value: 2.5 }])
+    })
+
+    test("IsDedicatedServer forwards to the native call", () => {
+        expect(Instance.IsDedicatedServer()).toBe(true)
+    })
+
+    test("TracePlayer unwraps the player and returns Vec3 results", () => {
+        const pawn = new FakeEntity("player_1", "player")
+        entities.push(pawn)
+        const wrapped = Instance.FindEntityByClass("player")
+        if (!wrapped) throw new Error("player not found")
+        const result = Instance.TracePlayer({ start: new Vec3(0, 0, 0), end: new Vec3(0, 0, 64), player: wrapped, isDucked: true })
+        expect(fired).toEqual([{ input: "__tracePlayer", target: pawn, value: true }])
+        expect(result.end).toBeInstanceOf(Vec3)
+        expect(result.normal).toBeInstanceOf(Vec3)
+        expect(result.end.add(new Vec3(1, 0, 0)).x).toBe(2)
+        expect(result.fraction).toBe(0.5)
+    })
+
+    test("SpawnGrenadeProjectile converts angles and returns a wrapped projectile", () => {
+        const projectile = Instance.SpawnGrenadeProjectile({ type: 5, position: new Vec3(0, 0, 128), angles: new Euler(0, 90, 0) })
+        expect(fired.at(0)?.input).toBe("__spawnGrenade")
+        expect(fired.at(0)?.value).toEqual({
+            type: 5,
+            position: new Vec3(0, 0, 128),
+            thrower: undefined,
+            angles: { pitch: 0, yaw: 90, roll: 0 }
+        })
+        expect(projectile instanceof TypedEntity).toBe(true)
+        expect(projectile.GetAbsOrigin()).toBeInstanceOf(Vec3)
+    })
+
+    test("OnGrenadeBounce converts the surface normal to a Vec3", () => {
+        const projectile = new FakeEntity("nade", "hegrenade_projectile")
+        const wall = new FakeEntity("wall", "func_brush")
+        let seen: { normal: unknown; bounces: number } | undefined
+        Instance.OnGrenadeBounce(event => {
+            seen = event
+        })
+        emit("OnGrenadeBounce", { projectile, hitEntity: wall, normal: { x: 0, y: 0, z: 1 }, bounces: 2 })
+        expect(seen?.normal).toBeInstanceOf(Vec3)
+        expect(seen?.bounces).toBe(2)
+    })
+
+    test("OnCustomHudClicked passes the layout and button id straight through", () => {
+        const layout = new FakeCustomHudLayout("welcome_layout", "custom_hud_layout")
+        let seen: { buttonId: string } | undefined
+        Instance.OnCustomHudClicked(event => {
+            seen = event
+        })
+        emit("OnCustomHudClicked", { player: undefined, layout, buttonId: "play_button" })
+        expect(seen?.buttonId).toBe("play_button")
+    })
+
+    test("a wrapped custom_hud_layout still exposes the native layout methods", () => {
+        const layout = new FakeCustomHudLayout("welcome_layout", "custom_hud_layout")
+        entities.push(layout)
+        const found = Instance.FindEntityByClass("custom_hud_layout")
+        if (!found) throw new Error("layout not found")
+        found.SetHasClass("dialog", "Dismissed", false)
+        found.SetInputCaptureEnabled(0, true)
+        expect(fired).toEqual([
+            { input: "__setHasClass", target: layout, value: ["dialog", "Dismissed", false] },
+            { input: "__setInputCaptureEnabled", target: layout, value: [0, true] }
+        ])
     })
 })

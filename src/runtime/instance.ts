@@ -1,17 +1,26 @@
 import { Euler, Vec3 } from "@s2ze/math"
 import type {
+    BombDefuseEvent,
+    BombPlantEvent,
     ColorArg,
+    CSGrenadeProjectileBase,
+    CSGrenadeType,
     CSHitGroup,
+    CSPlantedC4,
     CSPlayerController,
     CSPlayerPawn,
     CSRoundEndReason,
     CSWeaponAttackType,
     CSWeaponBase,
+    CustomHudLayout,
     Entity,
     ModfiyPlayerDamageResult,
     ModifyPlayerDamageEvent,
     BulletTraceResult as NativeBulletTraceResult,
+    GrenadeBounceEvent as NativeGrenadeBounceEvent,
     InputValue as NativeInputValue,
+    PlayerTraceResult as NativePlayerTraceResult,
+    SpawnGrenadeProjectileConfig as NativeSpawnGrenadeProjectileConfig,
     TraceResult as NativeTraceResult,
     PointTemplate
 } from "cs_script/point_script"
@@ -21,6 +30,7 @@ import type {
     EntityNameArg,
     InputNamesForName,
     InputNamesOf,
+    NativeClassForClassName,
     OutputNamesOf,
     SpawnedTemplate,
     TemplateNameArg,
@@ -29,7 +39,6 @@ import type {
 } from "./registry.js"
 import {
     type AngleInput,
-    type AnyEntity,
     type FireParams,
     type InputValue,
     TypedEntity,
@@ -37,11 +46,17 @@ import {
     toQAngle,
     unwrap,
     type VectorInput,
+    type WrappedNative,
     wrap
 } from "./typed-entity.js"
 
-/** An entity classname: FGD classnames are suggested, but any string is allowed. */
-export type EntityClassArg = EntityClassName | (string & {})
+/**
+ * An entity classname: FGD classnames are suggested, but any string is allowed.
+ *
+ * Classnames that only exist at runtime (`player`, `planted_c4`, the grenade projectiles) are
+ * suggested too, because the framework knows which native class backs each of them.
+ */
+export type EntityClassArg = EntityClassName | keyof NativeClassForClassName | (string & {})
 
 export interface EntFireAtNameConfig<N extends EntityNameArg> extends FireParams {
     name: N
@@ -75,11 +90,17 @@ export interface TraceResult {
     hitGroup?: CSHitGroup
 }
 
+/**
+ * A player pawn: the native `CSPlayerPawn`, or any wrapper around one -
+ * `Instance.Wrap(pawn)` and `Instance.FindEntitiesByClass("player")` both qualify.
+ */
+export type PlayerPawnArg = CSPlayerPawn | TypedEntity<CSPlayerPawn> | WrappedEntityForClass<"player">
+
 export interface BulletTraceConfig {
     start: VectorInput
     end: VectorInput
     /** The player shooting the bullet. Acts as `ignoreEnt` for traces. */
-    shooter: CSPlayerPawn | TypedEntity<CSPlayerPawn>
+    shooter: PlayerPawnArg
     /** The starting damage value of the bullet. @default 100 */
     damage?: number
     /** The exponential damage drop off constant from traveling through air. @default .85 */
@@ -94,6 +115,65 @@ export interface BulletTraceResult {
     position: Vec3
     hitGroup: CSHitGroup
 }
+
+export interface PlayerTraceConfig {
+    start: VectorInput
+    /** Leave undefined to just test whether `start` is a valid position for the player. */
+    end?: VectorInput
+    /** The player moving. Determines the hull size and which players are collided with. */
+    player: PlayerPawnArg
+    /** Trace with a ducked hull. Defaults to the player's current `IsDucked()` value. */
+    isDucked?: boolean
+}
+
+export interface PlayerTraceResult {
+    fraction: number
+    end: Vec3
+    didHit: boolean
+    startedInSolid: boolean
+    normal: Vec3
+    hitEntity?: Entity
+}
+
+export interface GrenadeBounceEvent {
+    projectile: CSGrenadeProjectileBase
+    hitEntity: Entity
+    /** The surface normal at the point of impact. */
+    normal: Vec3
+    /** @deprecated Valve will remove this field in a future update. */
+    bounces: number
+}
+
+interface SpawnGrenadeProjectileCommon {
+    type: CSGrenadeType
+    /** @default { pitch: 0, yaw: 0, roll: 0 } */
+    angles?: AngleInput
+}
+
+/** Spawn a grenade attributed to a player - it damages, blinds and scores like one they threw. */
+export interface SpawnGrenadeProjectileFromPlayer extends SpawnGrenadeProjectileCommon {
+    thrower: PlayerPawnArg
+    /** Fraction of a full-strength throw. @default 1 */
+    throwStrength?: number
+    /** Defaults to the thrower's throw position. */
+    position?: VectorInput
+    /** Defaults to the thrower's throw velocity. */
+    velocity?: VectorInput
+    /** @default { x: 600, y: random(-1200, 1200), z: 0 } */
+    angularVelocity?: VectorInput
+}
+
+/** Spawn an ownerless grenade. `position` is required because there is no thrower to spawn it from. */
+export interface SpawnGrenadeProjectileFromWorld extends SpawnGrenadeProjectileCommon {
+    thrower?: undefined
+    position: VectorInput
+    /** @default { x: 0, y: 0, z: 0 } */
+    velocity?: VectorInput
+    /** @default { x: 0, y: 0, z: 0 } */
+    angularVelocity?: VectorInput
+}
+
+export type SpawnGrenadeProjectileConfig = SpawnGrenadeProjectileFromPlayer | SpawnGrenadeProjectileFromWorld
 
 export interface ForceSpawnTemplateParams<T extends TemplateNameArg> {
     /** The targetname of a point_template in the map. */
@@ -112,6 +192,15 @@ const convertTraceResult = (result: NativeTraceResult): TraceResult => ({
     hitGroup: result.hitGroup
 })
 
+const convertPlayerTraceResult = (result: NativePlayerTraceResult): PlayerTraceResult => ({
+    fraction: result.fraction,
+    end: new Vec3(result.end),
+    didHit: result.didHit,
+    startedInSolid: result.startedInSolid,
+    normal: new Vec3(result.normal),
+    hitEntity: result.hitEntity
+})
+
 const convertBulletResult = (result: NativeBulletTraceResult): BulletTraceResult => ({
     hitEntity: result.hitEntity,
     damage: result.damage,
@@ -119,8 +208,22 @@ const convertBulletResult = (result: NativeBulletTraceResult): BulletTraceResult
     hitGroup: result.hitGroup
 })
 
+/**
+ * Wrap an entity as the class the registry says it is.
+ *
+ * The target type is always a conditional type over a type parameter, which TypeScript cannot
+ * relate to the wrapper's declared type, so the cast is confined to this one helper.
+ */
+const wrapAs = <T>(entity: Entity): T => wrap(entity) as unknown as T
+
 /** Get the native entity out of a wrapper-or-entity value whose static type is a type parameter. */
 const toRawEntity = (target: Entity | TypedEntity): Entity => (target instanceof TypedEntity ? target.raw : target)
+
+/**
+ * Get the native pawn out of a PlayerPawnArg. A wrapper only knows it holds some Entity, so the
+ * pawn type is asserted here - PlayerPawnArg already restricts callers to pawn-shaped values.
+ */
+const toPlayerPawn = (player: PlayerPawnArg): CSPlayerPawn => (player instanceof TypedEntity ? player.raw : player) as CSPlayerPawn
 
 const unwrapIgnoreEntity = (value: TraceConfig["ignoreEntity"]): Entity | Entity[] | undefined => {
     if (value === undefined) return undefined
@@ -194,6 +297,18 @@ export class ExtendedInstance {
     SetNextThink(time: number): void {
         Native.SetNextThink(time)
     }
+    /**
+     * Resolves after `delay` seconds, on the nearest tick.
+     * ```ts
+     * Instance.OnRoundStart(async () => {
+     *     await Instance.Delay(3)
+     *     Instance.Msg("three seconds into the round")
+     * })
+     * ```
+     */
+    Delay(delay: number): Promise<void> {
+        return Native.Delay(delay)
+    }
     /** Queue up a callback to be invoked once, after all entities have executed their think functions this tick. */
     QueueAfterThinks(callback: () => void): void {
         Native.QueueAfterThinks(callback)
@@ -237,13 +352,33 @@ export class ExtendedInstance {
     OnBeginRoundRestart(callback: () => void): void {
         Native.OnBeginRoundRestart(callback)
     }
-    /** Called when a player plants the c4. */
-    OnBombPlant(callback: (event: { plantedC4: Entity; planter: CSPlayerPawn }) => void): void {
+    /** Called when a player starts planting their c4. */
+    OnBombPlantStart(callback: (event: { planter: CSPlayerPawn }) => void): void {
+        Native.OnBombPlantStart(callback)
+    }
+    /** Called when a player aborts planting their c4. */
+    OnBombPlantAbort(callback: (event: { planter: CSPlayerPawn }) => void): void {
+        Native.OnBombPlantAbort(callback)
+    }
+    /** Called when a player plants their c4. */
+    OnBombPlant(callback: (event: BombPlantEvent) => void): void {
         Native.OnBombPlant(callback)
     }
-    /** Called when a player defuses the c4. */
-    OnBombDefuse(callback: (event: { plantedC4: Entity; defuser: CSPlayerPawn }) => void): void {
+    /** Called when a player starts defusing a c4. */
+    OnBombDefuseStart(callback: (event: { plantedC4: CSPlantedC4 }) => void): void {
+        Native.OnBombDefuseStart(callback)
+    }
+    /** Called when a player aborts defusing a c4. */
+    OnBombDefuseAbort(callback: (event: { plantedC4: CSPlantedC4 }) => void): void {
+        Native.OnBombDefuseAbort(callback)
+    }
+    /** Called when a player defuses a c4. */
+    OnBombDefuse(callback: (event: BombDefuseEvent) => void): void {
         Native.OnBombDefuse(callback)
+    }
+    /** Called when a c4 explodes. */
+    OnBombExplode(callback: (event: { plantedC4: CSPlantedC4 }) => void): void {
+        Native.OnBombExplode(callback)
     }
     /** Called immediately before a CSPlayerPawn takes damage to armor and health. */
     // biome-ignore lint/suspicious/noConfusingVoidType: mirrors the native cs_script callback signature, where returning nothing keeps the damage unchanged
@@ -266,8 +401,8 @@ export class ExtendedInstance {
     OnPlayerLand(callback: (event: { player: CSPlayerPawn }) => void): void {
         Native.OnPlayerLand(callback)
     }
-    /** Called when a player sends a chat message. */
-    OnPlayerChat(callback: (event: { player: CSPlayerController | undefined; text: string; team: number }) => void): void {
+    /** Called when a player sends a chat message. `team` matches the player's team if the message was sent to team chat. */
+    OnPlayerChat(callback: (event: { player?: CSPlayerController; text: string; team: number }) => void): void {
         Native.OnPlayerChat(callback)
     }
     /** Called when a player pings a location. */
@@ -282,25 +417,38 @@ export class ExtendedInstance {
     OnGunFire(callback: (event: { weapon: CSWeaponBase }) => void): void {
         Native.OnGunFire(callback)
     }
-    /** Called when a bullet hits a surface. */
-    OnBulletImpact(callback: (event: { weapon: CSWeaponBase; position: Vec3; hitEntity: Entity }) => void): void {
+    /** Called when a bullet hits a surface. A penetrating bullet fires this once per impact. */
+    OnBulletImpact(callback: (event: { weapon: CSWeaponBase; position: Vec3; hitEntity?: Entity }) => void): void {
         Native.OnBulletImpact(event => callback({ weapon: event.weapon, position: new Vec3(event.position), hitEntity: event.hitEntity }))
     }
     /** Called when a weapon is dropped. */
-    OnWeaponDrop(callback: (event: { weapon: CSWeaponBase }) => void): void {
+    OnWeaponDrop(callback: (event: { weapon: CSWeaponBase; dropper: CSPlayerPawn }) => void): void {
         Native.OnWeaponDrop(callback)
     }
-    /** Called when a grenade is thrown. */
-    OnGrenadeThrow(callback: (event: { weapon: CSWeaponBase; projectile: Entity }) => void): void {
+    /** Called when a weapon is picked up. */
+    OnWeaponPickup(callback: (event: { weapon: CSWeaponBase }) => void): void {
+        Native.OnWeaponPickup(callback)
+    }
+    /** Called when a grenade is thrown. `projectile` is the newly created grenade projectile. */
+    OnGrenadeThrow(callback: (event: { weapon: CSWeaponBase; projectile: CSGrenadeProjectileBase }) => void): void {
         Native.OnGrenadeThrow(callback)
     }
-    /** Called when a grenade bounces off a surface. */
-    OnGrenadeBounce(callback: (event: { projectile: Entity; bounces: number }) => void): void {
-        Native.OnGrenadeBounce(callback)
+    /** Called when a grenade bounces. `normal` is the normal of the surface it bounced off. */
+    OnGrenadeBounce(callback: (event: GrenadeBounceEvent) => void): void {
+        Native.OnGrenadeBounce((event: NativeGrenadeBounceEvent) =>
+            callback({ projectile: event.projectile, hitEntity: event.hitEntity, normal: new Vec3(event.normal), bounces: event.bounces })
+        )
     }
     /** Called when a knife attacks, even if it misses. */
     OnKnifeAttack(callback: (event: { weapon: CSWeaponBase; attackType: CSWeaponAttackType }) => void): void {
         Native.OnKnifeAttack(callback)
+    }
+    /**
+     * Called when a `<Button>` in a `custom_hud_layout` is clicked - `buttonId` is the button's `id` attribute.
+     * Only fires while that layout is capturing the player's input (see `SetInputCaptureEnabled`).
+     */
+    OnCustomHudClicked(callback: (event: { player: CSPlayerController; layout: CustomHudLayout; buttonId: string }) => void): void {
+        Native.OnCustomHudClicked(callback)
     }
 
     // ------------------------------------------------------------ entity I/O
@@ -345,20 +493,20 @@ export class ExtendedInstance {
     /** Find the first entity matching the specified name. Names (and result types) come from your vmaps. */
     FindEntityByName<N extends EntityNameArg>(name: N): WrappedEntityForName<N> | undefined {
         const found = Native.FindEntityByName(name)
-        return found ? (wrap(found) as WrappedEntityForName<N>) : undefined
+        return found ? wrapAs<WrappedEntityForName<N>>(found) : undefined
     }
     /** Find all entities matching the specified name. Names (and result types) come from your vmaps. */
     FindEntitiesByName<N extends EntityNameArg>(name: N): WrappedEntityForName<N>[] {
-        return Native.FindEntitiesByName(name).map(entity => wrap(entity) as WrappedEntityForName<N>)
+        return Native.FindEntitiesByName(name).map(entity => wrapAs<WrappedEntityForName<N>>(entity))
     }
     /** Find the first entity of the specified class, as a typed entity with all of its inputs as methods. */
     FindEntityByClass<C extends EntityClassArg>(className: C): WrappedEntityForClass<C> | undefined {
         const found = Native.FindEntityByClass(className)
-        return found ? (wrap(found) as WrappedEntityForClass<C>) : undefined
+        return found ? wrapAs<WrappedEntityForClass<C>>(found) : undefined
     }
     /** Find all entities of the specified class, as typed entities with all of their inputs as methods. */
     FindEntitiesByClass<C extends EntityClassArg>(className: C): WrappedEntityForClass<C>[] {
-        return Native.FindEntitiesByClass(className).map(entity => wrap(entity) as WrappedEntityForClass<C>)
+        return Native.FindEntitiesByClass(className).map(entity => wrapAs<WrappedEntityForClass<C>>(entity))
     }
     /** Get the player controller in the given slot. */
     GetPlayerController(playerSlot: number): CSPlayerController | undefined {
@@ -383,13 +531,24 @@ export class ExtendedInstance {
     TraceBox(trace: { mins: VectorInput; maxs: VectorInput } & TraceConfig): TraceResult {
         return convertTraceResult(Native.TraceBox({ ...trace, ignoreEntity: unwrapIgnoreEntity(trace.ignoreEntity) }))
     }
+    /**
+     * Trace a player's collision hull along a line, colliding exactly as that player would.
+     * Omit `end` to just test whether `start` is a valid position for them.
+     */
+    TracePlayer(trace: PlayerTraceConfig): PlayerTraceResult {
+        return convertPlayerTraceResult(Native.TracePlayer({ ...trace, player: toPlayerPawn(trace.player) }))
+    }
     /** Trace as a bullet and detect hits and damage. */
     TraceBullet(trace: BulletTraceConfig): BulletTraceResult[] {
-        return Native.TraceBullet({ ...trace, shooter: unwrap(trace.shooter) }).map(convertBulletResult)
+        return Native.TraceBullet({ ...trace, shooter: toPlayerPawn(trace.shooter) }).map(convertBulletResult)
     }
 
     // ------------------------------------------------------------- game info
 
+    /** Get whether this is a dedicated server. */
+    IsDedicatedServer(): boolean {
+        return Native.IsDedicatedServer()
+    }
     /** Get the game time in seconds. */
     GetGameTime(): number {
         return Native.GetGameTime()
@@ -425,6 +584,29 @@ export class ExtendedInstance {
     /** Set the time remaining in the current round in seconds. */
     SetRoundRemainingTime(time: number): void {
         Native.SetRoundRemainingTime(time)
+    }
+
+    // -------------------------------------------------------------- grenades
+
+    /**
+     * Spawn a live grenade projectile.
+     *
+     * Pass a `thrower` to have it behave exactly like a grenade that player threw (damage, flash
+     * and scoring are all attributed to them), or pass just a `position` for an ownerless one:
+     * ```ts
+     * Instance.SpawnGrenadeProjectile({ type: CSGrenadeType.SMOKE, position: new Vec3(0, 0, 128) })
+     * ```
+     */
+    SpawnGrenadeProjectile(config: SpawnGrenadeProjectileConfig): WrappedNative<CSGrenadeProjectileBase> {
+        const { thrower, angles, ...rest } = config
+        // The native config is a union TypeScript cannot follow through the spread, so it is
+        // asserted once here - the two branches are already enforced by the config types above.
+        const nativeConfig = {
+            ...rest,
+            thrower: thrower === undefined ? undefined : toPlayerPawn(thrower),
+            angles: toQAngle(angles)
+        } as NativeSpawnGrenadeProjectileConfig
+        return wrap(Native.SpawnGrenadeProjectile(nativeConfig))
     }
 
     // ------------------------------------------------------------- commands
@@ -481,8 +663,14 @@ export class ExtendedInstance {
         return result as SpawnedTemplate<T>
     }
 
-    /** Wrap a native entity in its typed wrapper (cached: wrapping the same entity twice returns the same object). */
-    Wrap<TRaw extends Entity>(entity: TRaw): AnyEntity {
+    /**
+     * Wrap a native entity in its typed wrapper (cached: wrapping the same entity twice returns the same object).
+     *
+     * The wrapper keeps every method of the native class - so a wrapped `CSPlayerPawn` still has
+     * `GetCamera()` and a wrapped `CustomHudLayout` still has `SetHasClass()` - and adds entity I/O
+     * and `Vec3`/`Euler` results on top.
+     */
+    Wrap<TRaw extends Entity>(entity: TRaw): WrappedNative<TRaw> {
         return wrap(entity)
     }
 }

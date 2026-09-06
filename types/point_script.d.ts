@@ -15,7 +15,7 @@
  * - Create a JavaScript file (.js) that imports this module.
  *      - See `hello.js` for an example.
  * - Create a point_script entity in your map and set its cs_script field to reference your JavaScript file as a vjs asset.
- *      - See `script_zoo.vmap`. There is a point_script entity in there named "hello_cs_script" that runs `hello.js`. There are a handful of other examples as well.
+ *      - See example addon cs_script_demo. There is a point_script entity in the cs_script_demo.vmap named "hello_cs_script" that runs `hello.js`. There are a handful of other examples as well.
  * 
  * # Execution:
  * - The compiled version of your script (.vjs_c) will be loaded during map load.
@@ -77,6 +77,8 @@ declare module "cs_script/point_script"
         SetThink(callback: () => void): void;
         /** Set when the OnThink callback should next be run. The exact time will be on the tick nearest to the specified time, which may be earlier or later. */
         SetNextThink(time: number): void;
+        /** Returns a promise that resolves after `delay` number of seconds. The exact time will be on the tick nearest to the specified delay, which may be earlier or later. */
+        Delay(delay: number): Promise<void>;
 
         /**
          * Queue up a callback to be invoked once, after all entities have executed their think functions this tick (eg. player input has been handled, projectiles have moved).
@@ -111,10 +113,20 @@ declare module "cs_script/point_script"
          * Please send feedback to CSGOTeamFeedback@valvesoftware.com with "cs_script Feedback" in the subject line.
          */
         OnBeginRoundRestart(callback: () => void): void;
-        /** Called when a player plants the c4 */
-        OnBombPlant(callback: (event: { plantedC4: Entity, planter: CSPlayerPawn }) => void): void;
-        /** Called when a player defuses the c4 */
-        OnBombDefuse(callback: (event: { plantedC4: Entity, defuser: CSPlayerPawn }) => void): void;
+        /** Called when a player starts planting their c4 */
+        OnBombPlantStart(callback: (event: { planter: CSPlayerPawn }) => void): void;
+        /** Called when a player aborts planting their c4 */
+        OnBombPlantAbort(callback: (event: { planter: CSPlayerPawn }) => void): void;
+        /** Called when a player plants their c4 */
+        OnBombPlant(callback: (event: BombPlantEvent) => void): void;
+        /** Called when a player starts defusing a c4 */
+        OnBombDefuseStart(callback: (event: { plantedC4: CSPlantedC4 }) => void): void;
+        /** Called when a player aborts defusing a c4 */
+        OnBombDefuseAbort(callback: (event: { plantedC4: CSPlantedC4 }) => void): void;
+        /** Called when a player defuses a c4 */
+        OnBombDefuse(callback: (event: BombDefuseEvent) => void): void;
+        /** Called when a c4 explodes */
+        OnBombExplode(callback: (event: { plantedC4: CSPlantedC4 }) => void): void;
         /**
          * Called immediately before a CSPlayerPawn takes damage to armor and health.
          * Called after hitgroup modifications are applied such as headshot multiplier.
@@ -136,7 +148,7 @@ declare module "cs_script/point_script"
         /** Called when a player hits the ground while falling. */
         OnPlayerLand(callback: (event: { player: CSPlayerPawn }) => void): void;
         /** Called when a player sends a chat message. `team` will match they player's team if the message was sent to team chat. */
-        OnPlayerChat(callback: (event: { player: CSPlayerController | undefined, text: string, team: number }) => void): void;
+        OnPlayerChat(callback: (event: { player?: CSPlayerController, text: string, team: number }) => void): void;
         /** Called when a player pings a location. */
         OnPlayerPing(callback: (event: { player: CSPlayerController, position: Vector }) => void): void;
         /** Called when a gun is reloaded. */
@@ -148,15 +160,19 @@ declare module "cs_script/point_script"
          * Penetrations can cause a single bullet to trigger multiple impacts.
          * This will be called for all impacts of a bullet before any player damage events are called.
          */
-        OnBulletImpact(callback: (event: { weapon: CSWeaponBase, position: Vector, hitEntity: Entity }) => void): void;
+        OnBulletImpact(callback: (event: { weapon: CSWeaponBase, position: Vector, hitEntity?: Entity }) => void): void;
         /** Called when a weapon is dropped. */
-        OnWeaponDrop(callback: (event: { weapon: CSWeaponBase }) => void): void;
+        OnWeaponDrop(callback: (event: { weapon: CSWeaponBase, dropper: CSPlayerPawn }) => void): void;
+        /** Called when a weapon is picked up. */
+        OnWeaponPickup(callback: (event: { weapon: CSWeaponBase }) => void): void;
         /** Called when a grenade is thrown. `projectile` is the newly created grenade projectile. */
-        OnGrenadeThrow(callback: (event: { weapon: CSWeaponBase, projectile: Entity }) => void): void;
-        /** Called when a grenade bounces off a surface. `bounces` is the number of bounces so far. */
-        OnGrenadeBounce(callback: (event: { projectile: Entity, bounces: number }) => void): void;
+        OnGrenadeThrow(callback: (event: { weapon: CSWeaponBase, projectile: CSGrenadeProjectileBase }) => void): void;
+        /** Called when a grenade bounces. */
+        OnGrenadeBounce(callback: (event: GrenadeBounceEvent) => void): void;
         /** Called when a knife attacks, even if it misses. */
         OnKnifeAttack(callback: (event: { weapon: CSWeaponBase, attackType: CSWeaponAttackType }) => void): void;
+        /** Called when a button in a CustomHudLayout is clicked. */
+        OnCustomHudClicked( callback: (event: {player: CSPlayerController, layout: CustomHudLayout, buttonId: string}) => void ): void;
 
         /** Fire the input on all targets matching the specified names. */
         EntFireAtName(config: { name: string, input: string, value?: InputValue, caller?: Entity, activator?: Entity, delay?: number }): void;
@@ -186,9 +202,13 @@ declare module "cs_script/point_script"
         TraceSphere(trace: { radius: number } & BaseTraceConfig): TraceResult;
         /** Trace an axis aligned bounding box along a line and detect collisions */
         TraceBox(trace: { mins: Vector, maxs: Vector } & BaseTraceConfig): TraceResult;
+        /** Trace as a player would collide */
+        TracePlayer(trace: PlayerTrace): PlayerTraceResult;
         /** Trace as a bullet and detect hits and damage */
         TraceBullet(trace: BulletTrace): BulletTraceResult[];
 
+        /** Get if the server is a dedicated server. */
+        IsDedicatedServer(): boolean;
         /** Get the game time in seconds. */
         GetGameTime(): number;
         /** Get if the game is currently in a Warmup period. */
@@ -208,15 +228,14 @@ declare module "cs_script/point_script"
         /** Set the time remaining in the current round in seconds. */
         SetRoundRemainingTime(time: number): void;
 
+        /** Spawns a live grenade projectile. */
+        SpawnGrenadeProjectile(config: SpawnGrenadeProjectileConfig): CSGrenadeProjectileBase;
+
         /** Issue the specified command to the specified client. */
         ClientCommand(playerSlot: number, command: string): void;
         /** Issue a command. */
         ServerCommand(command: string): void;
-        /**
-         * Creates a console command that will run the specified callback. The command will only work when sv_cheats is true.
-         * @experimental This method is experimental and may experience breaking changes.
-         * Please send feedback to CSGOTeamFeedback@valvesoftware.com with "cs_script Feedback" in the subject line.
-         */
+        /** Creates a console command that will run the specified callback. The command will only work when sv_cheats is true. */
         RegisterCheatCommand(name: string, callback: (args: string) => void): void;
 
         /** @deprecated This method will be removed in a future update */
@@ -248,6 +267,18 @@ declare module "cs_script/point_script"
     type Color = { r: number, g: number, b: number, a: number };
     type InputValue = boolean | number | string | Vector | Color | undefined;
 
+    export enum CSMoveType {
+        INVALID = -1,
+        NONE,
+        WALK,
+        FLYGRAVITY,
+        VPHYSICS,
+        NOCLIP,
+        OBSERVER,
+        LADDER,
+        CUSTOM,
+    }
+
     export enum CSRoundEndReason {
         UNKNOWN = -1,
         IN_PROGRESS,
@@ -278,6 +309,15 @@ declare module "cs_script/point_script"
         EQUIPMENT,
         STACKABLEITEM, // Healthshot
         UNKNOWN,
+    }
+
+    export enum CSGrenadeType {
+        HE,
+        FLASHBANG,
+        MOLOTOV,
+        INCENDIARY,
+        DECOY,
+        SMOKE
     }
 
     export enum CSWeaponAttackType {
@@ -428,6 +468,43 @@ declare module "cs_script/point_script"
         hitGroup: CSHitGroup;
     }
 
+    /**
+     * Configuration object for `Instance.TracePlayer`
+     */
+    interface PlayerTrace {
+        start: Vector;
+        /** Leave undefined to just test if `start` is a valid position for the player. */
+        end?: Vector;
+        /** The player moving. Effects hull size and player collision. */
+        player: CSPlayerPawn;
+        /** Configure tracing as a ducked player, effecting the size of the traced Box. Defaults to the player's IsDucked() value. */
+        isDucked?: boolean;
+    }
+
+    /**
+     * Result entry for `Instance.TracePlayer`
+     */
+    interface PlayerTraceResult {
+        fraction: number;
+        end: Vector;
+        didHit: boolean;
+        startedInSolid: boolean;
+        normal: Vector;
+        hitEntity?: Entity;
+    }
+
+    interface BombPlantEvent {
+        plantedC4: CSPlantedC4;
+        /** @deprecated this field will be removed in a future update */
+        planter?: CSPlayerPawn
+    }
+
+    interface BombDefuseEvent {
+        plantedC4: CSPlantedC4;
+        /** @deprecated this field will be removed in a future update */
+        defuser: CSPlayerPawn
+    }
+
     interface ModifyPlayerDamageEvent {
         /** The victim that is taking damage */
         player: CSPlayerPawn;
@@ -440,7 +517,7 @@ declare module "cs_script/point_script"
         /** The hit group where the damage occured. */
         hitGroup: CSHitGroup;
         /** The entity applying the damage. For bullets this is the owner of the gun. For grenades this is the exploding projectile. */
-        inflictor: Entity;
+        inflictor?: Entity;
         /** The entity credited with causing the damage. For bullets this is the shooter. For grenades this is the thrower. */
         attacker?: Entity;
         /** The weapon used. For grenades this will not be present because the weapon is often removed before the projectile explodes. */
@@ -470,11 +547,48 @@ declare module "cs_script/point_script"
         /** The hit group where the damage occured. */
         hitGroup: CSHitGroup;
         /** The entity applying the damage. For bullets this is the owner of the gun. For grenades this is the exploding projectile. */
-        inflictor: Entity;
+        inflictor?: Entity;
         /** The entity credited with causing the damage. For bullets this is the shooter. For grenades this is the thrower. */
         attacker?: Entity;
         /** The weapon used. For grenades this will not be present because the weapon is often removed before the projectile explodes. */
         weapon?: CSWeaponBase;
+    }
+
+    interface GrenadeBounceEvent {
+        projectile: CSGrenadeProjectileBase;
+        hitEntity: Entity;
+        normal: Vector;
+        /** @deprecated this field will be removed in a future update */
+        bounces: number
+    }
+
+    type SpawnGrenadeProjectileConfig = SpawnGrenadeProjectileConfigWithOwner | SpawnGrenadeProjectileConfigWithoutOwner;
+
+    interface SpawnGrenadeProjectileConfigWithOwner {
+        type: CSGrenadeType;
+        thrower: CSPlayerPawn;
+        /* defaults to 1, full strength. */
+        throwStrength?: number;
+        /* defaults to thrower's throw position */
+        position?: Vector;
+        /* defaults to {0,0,0} */
+        angles?: QAngle;
+        /* defaults to thrower's throw velocity */
+        velocity?: Vector;
+        /* defaults to a {600,rand(-1200,1200),0} */
+        angularVelocity?: RotationVector;
+    }
+
+    interface SpawnGrenadeProjectileConfigWithoutOwner {
+        type: CSGrenadeType;
+        /* position is required if no thrower is specified */
+        position: Vector;
+        /* defaults to {0,0,0} */
+        angles?: QAngle;
+        /* defaults to {0,0,0} */
+        velocity?: Vector;
+        /* defaults to {0,0,0} */
+        angularVelocity?: RotationVector;
     }
 
     /**
@@ -505,6 +619,10 @@ declare module "cs_script/point_script"
         GetEyePosition(): Vector;
         /** Update the physics state of this entity. */
         Teleport(newValues: { position?: Vector, angles?: QAngle, velocity?: Vector, angularVelocity?: RotationVector }): void;
+        /** Move this entity without resetting the client's interpolation history. */
+        Move(newValues: { position?: Vector, angles?: QAngle, velocity?: Vector, angularVelocity?: RotationVector }): void;
+        GetMoveType(): CSMoveType;
+        SetMoveType(moveType: CSMoveType): void;
         GetClassName(): string;
         GetEntityName(): string;
         SetEntityName(name: string): void;
@@ -571,6 +689,12 @@ declare module "cs_script/point_script"
         IsSilencerOn(): boolean;
     }
 
+    export class C4 extends CSWeaponBase {
+        GetPlantStartTime(): number | undefined;
+        GetPlantFinishTime(): number | undefined;
+        AbortPlant(): void;
+    }
+
     export class CSWeaponData {
         GetName(): string;
         GetType(): CSWeaponType;
@@ -585,6 +709,26 @@ declare module "cs_script/point_script"
         GetRangeModifier(): number;
         /** Power to maintain damage during penetration */
         GetPenetration(): number;
+    }
+
+    export class CSGrenadeProjectileBase extends BaseModelEntity {
+        GetThrower(): CSPlayerPawn;
+        GetGrenadeType(): CSGrenadeType;
+        Detonate(): void;
+    }
+
+    export class CSPlantedC4 extends BaseModelEntity {
+        IsBombsiteA(): boolean;
+        IsBombsiteB(): boolean;
+        GetPlanter(): CSPlayerPawn | undefined;
+        GetDefuser(): CSPlayerPawn | undefined;
+        IsActive(): boolean;
+        IsExploded(): boolean;        
+        IsDefused(): boolean;
+        GetPlantTime(): number;
+        GetExplodeTime(): number | undefined; // undefined if not active
+        GetDefuseStartTime(): number | undefined;
+        GetDefuseFinishTime(): number | undefined;
     }
 
     export class CSPlayerController extends Entity {
@@ -631,6 +775,7 @@ declare module "cs_script/point_script"
         FindWeapon(name: string): CSWeaponBase | undefined;
         FindWeaponBySlot(slot: CSGearSlot): CSWeaponBase | undefined;
         GetActiveWeapon(): CSWeaponBase | undefined;
+        GetC4(): C4 | undefined;
         DestroyWeapon(target: CSWeaponBase): void;
         DestroyWeapons(): void;
         DropWeapon(target: CSWeaponBase): void;
@@ -640,10 +785,15 @@ declare module "cs_script/point_script"
         SetArmor(value: number): void;
         HasHelmet(): boolean;
         SetHasHelmet(hasHelmet: boolean): void;
+        HasDefuser(): boolean;
+        SetHasDefuser(hasDefuser: boolean): void;
+        GetDefuseTarget(): CSPlantedC4 | undefined;
         IsDucking(): boolean;
         IsDucked(): boolean;
         IsScoped(): boolean;
         IsNoclipping(): boolean;
+        IsBuyMenuOpen(): boolean;
+        GetCamera(): CSPlayerCamera;
 
         /** @deprecated This method will be removed in a future update */
         IsCrouching(): boolean;
@@ -651,8 +801,74 @@ declare module "cs_script/point_script"
         IsCrouched(): boolean;
     }
 
+    /**
+     * CustomHudLayouts (custom_hud_layout) are the entry point for scripted maps to provide custom UI.
+     * * Supported panel types and attributes are:
+     *   * <Panel> with attributes id, class and hittest
+     *   * <Label> with attributes id, class, hittest, and text
+     *   * <Image> with attributes id, class, hittest, and src
+     *   * <Button> with attributes id and class
+     * * Styling with css is supported.
+     * * Events and client side scripting are not supported.
+     * 
+     * To use
+     * * Add a panorama layout .xml file under "panorama/layout/custom_game" in your addon
+     * * Add a custom_hud_layout point entity to your map and point its `layout` property at your .vxml asset.
+     * * See example addon cs_script_demo
+     *   * There is a custom_hud_layout entity in the cs_script_demo.vmap named "welcome_layout" that displays "panorama/layouts/custom_game/welcome.vxml".
+     *   * It also references css file `panorama/styles/custom_game/welcome.css`. (vcss is the asset extension)
+     *   * The layout begins with a "Dismissed" class on the Panel with id "dialog" which is then removed in cs_script file "maps/scripts/setup.js".
+     * @experimental This feature is experimental and may experience breaking changes.
+     * Please send feedback to CSGOTeamFeedback@valvesoftware.com with "cs_script Feedback" in the subject line.
+     */
+    export class CustomHudLayout extends Entity {
+        /**
+         * Set if a panel has a class. Applies to all players.
+         * Omit `hasClass` to revert to the original value.
+         */
+        SetHasClass(panelId: string, className: string, hasClass?: boolean): void;
+        /**
+         * Set if a panel has a class for a single player. Will override the all player value.
+         * Omit `hasClass` to defer to the all player value.
+         */
+        SetHasClassForPlayer(playerSlot: number, panelId: string, className: string, hasClass?: boolean): void;
+        /**
+         * Set the value of a dialog variable. Applies to all players.
+         */
+        SetDialogVariableString(panelId: string, variableName: string, value: string): void;
+        /**
+         * Set the value of a dialog variable for a single player. Will override the all player value.
+         * Omit `value` to defer to the all player value. If no all player value has been set, the value will be an empty string.
+         */
+        SetDialogVariableStringForPlayer(playerSlot: number, panelId: string, variableName: string, value?: string): void;
+        /**
+         * Set to true to force a player into cursor mode and enable click detection on the panels of this layout.
+         * Set a callback with Instance.OnCustomHudClicked to listen for clicks.
+         * Multiple CustomHudLayouts can have input captured at a time.
+         * Players will get movement control back once all CustomHudLayouts have disabled input capture.
+         */
+        SetInputCaptureEnabled(playerSlot: number, enabled: boolean): void;
+        /**
+         * Get if this CustomHudLayout is capturing input for a player
+         */
+        IsInputCaptureEnabled(playerSlot: number): boolean;
+    }
+
     export class PointTemplate extends Entity {
         ForceSpawn(origin?: Vector, angle?: QAngle): Entity[] | undefined;
+    }
+
+    /**
+     * Move this to control a player's view without moving their pawn.
+     * There is at most one of these per CSPlayerPawn, created on demand when CSPlayerPawn.GetCamera is called.
+     * @experimental This feature is experimental and may experience breaking changes.
+     * Please send feedback to CSGOTeamFeedback@valvesoftware.com with "cs_script Feedback" in the subject line.
+     */
+    export class CSPlayerCamera extends Entity {
+        IsEnabled(): boolean;
+        SetEnabled(enabled: boolean): void;
+        /** Set to false let a player look around from the camera's position. */
+        SetIsControllingAngles(controlling: boolean): void;
     }
 
     /** @deprecated This enum will be removed in a future update */

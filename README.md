@@ -6,6 +6,7 @@ A batteries-included TypeScript framework for **cs_script** in Counter-Strike 2 
 - **Every CS2 entity, fully typed** - generated from the game's FGD files, every entity input is a method
 - **Your maps, fully typed** - decodes the `.vmap` files in your `maps/` folder so entity names, template names and template contents autocomplete as you type
 - **`Vec3` / `Euler` math** from [`@s2ze/math`](https://github.com/Source2ZE/cs_script) everywhere instead of plain `{x, y, z}` objects
+- **All of cs_script, current** - Panorama UI, player cameras, grenade spawning, the full bomb lifecycle, player traces and `await`-able delays
 
 ## Quick start
 
@@ -92,6 +93,59 @@ if (player) {
 }
 ```
 
+### Custom HUD (Panorama UI)
+
+`custom_hud_layout` entities let a script drive a piece of Panorama UI. The framework types them
+like any other entity, with the layout methods included:
+
+```ts
+const layout = Instance.FindEntityByName("welcome_layout")   // typed as a custom_hud_layout
+layout?.SetHasClassForPlayer(0, "dialog", "Dismissed", false)
+layout?.SetDialogVariableString("dialog", "score", "1200")
+layout?.SetInputCaptureEnabled(0, true)                      // cursor mode + clickable panels
+
+Instance.OnCustomHudClicked(({ player, buttonId }) => {
+    if (buttonId === "dismiss_button") layout?.SetInputCaptureEnabled(player.GetPlayerSlot(), false)
+})
+```
+
+Full walkthrough - the `.xml`/`.css` files, the entity setup, and what Panorama supports - in
+[docs/custom-hud.md](docs/custom-hud.md).
+
+### Camera control
+
+Every player pawn has an optional camera. Move it and the player sees through it while their pawn
+stays put - cutscenes, security monitors, third person:
+
+```ts
+const camera = Instance.Wrap(pawn.GetCamera())
+camera.SetEnabled(true)
+camera.Move({ position: new Vec3(0, 0, 512), angles: new Euler(90, 0, 0) })
+```
+
+`Instance.Wrap` keeps the native camera methods and adds `Vec3`/`Euler` results and `Move` on top.
+More in [docs/camera.md](docs/camera.md).
+
+### The rest of cs_script
+
+Grenade spawning, the bomb lifecycle, player traces, move types and `await`-able delays are all
+wrapped the same way:
+
+```ts
+await Instance.Delay(3)
+
+Instance.SpawnGrenadeProjectile({ type: CSGrenadeType.SMOKE, position: new Vec3(0, 0, 128) })
+
+Instance.OnBombPlant(({ plantedC4 }) => Instance.Msg(plantedC4.IsBombsiteA()))
+Instance.OnGrenadeBounce(({ normal }) => Instance.Msg(normal.scale(10)))   // normal is a Vec3
+
+const player = Instance.FindEntityByClass("player")
+if (player) Instance.Msg(Instance.TracePlayer({ start: destination, player }).startedInSolid)
+```
+
+See [docs/gameplay-apis.md](docs/gameplay-apis.md), which also lists the handful of Valve signature
+changes to watch for when upgrading.
+
 ### Escape hatches
 
 Nothing is taken away:
@@ -101,6 +155,14 @@ Instance.native                 // the untouched native cs_script Instance
 someTypedEntity.raw             // the untouched native Entity
 someTypedEntity.Input("AnyInputName", value, { delay: 1 })   // fire inputs dynamically
 ```
+
+## Documentation
+
+| Guide | What's in it |
+| --- | --- |
+| [docs/custom-hud.md](docs/custom-hud.md) | Panorama UI: layout files, the `custom_hud_layout` entity, classes, dialog variables, clicks and input capture |
+| [docs/camera.md](docs/camera.md) | Player cameras: taking over the view, smooth movement, and recipes for cutscenes and third person |
+| [docs/gameplay-apis.md](docs/gameplay-apis.md) | Delays, move types, player traces, grenades, the bomb lifecycle, weapon events, and a migration table |
 
 ## Commands
 
