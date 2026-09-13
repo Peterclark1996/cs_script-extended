@@ -34,6 +34,9 @@ export class FakeEntity {
     GetAbsAngles() {
         return { pitch: 10, yaw: 20, roll: 30 }
     }
+    GetLocalVelocity() {
+        return { x: 4, y: 5, z: 6 }
+    }
     GetHealth() {
         return 100
     }

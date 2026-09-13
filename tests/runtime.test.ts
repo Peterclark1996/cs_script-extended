@@ -32,6 +32,7 @@ mock.module("cs_script/point_script", () => ({
 }))
 
 const { wrap, TypedEntity } = await import("../src/runtime/typed-entity.js")
+type InfoTarget = import("../src/generated/entities.js").InfoTarget
 const { Instance } = await import("../src/runtime/instance.js")
 const { Vec3, Euler } = await import("@s2ze/math")
 
@@ -213,6 +214,51 @@ describe("entity movement", () => {
         wrapped.SetMoveType(4)
         expect(fired).toEqual([{ input: "__nativeSetMoveType", target: entity, value: 4 }])
         expect(wrapped.GetMoveType()).toBe(4)
+    })
+})
+
+describe("native Entity compatibility", () => {
+    test("an FGD entity interface can be passed where a native Entity is expected", () => {
+        const takesNativeEntity = (entity: Entity) => entity.GetEntityName()
+        // What `Instance.FindEntitiesByName("graveyard_tomb")` hands back: the FGD interface for the
+        // classname the vmap gives that name. It has to satisfy plain `Entity` params in user code.
+        const fromMap = wrap(asEntity(new FakeEntity("graveyard_tomb"))) as unknown as InfoTarget
+        const native: Entity = fromMap
+        expect(takesNativeEntity(native)).toBe("graveyard_tomb")
+    })
+
+    test("GetLocalVelcoity mirrors the deprecated native spelling", () => {
+        expect(wrap(asEntity(new FakeEntity("mover"))).GetLocalVelcoity()).toEqual(new Vec3(4, 5, 6))
+    })
+
+    test("the deprecated positional Teleport overload forwards to the native Teleport", () => {
+        const entity = asEntity(new FakeEntity("tp"))
+        wrap(entity).Teleport({ x: 1, y: 2, z: 3 }, { pitch: 0, yaw: 90, roll: 0 }, null)
+        expect(fired).toEqual([
+            {
+                input: "__nativeTeleport",
+                target: entity,
+                value: { position: { x: 1, y: 2, z: 3 }, angles: { pitch: 0, yaw: 90, roll: 0 }, velocity: undefined }
+            }
+        ])
+    })
+
+    test("the object Teleport form is unaffected by the positional overload", () => {
+        const entity = asEntity(new FakeEntity("tp"))
+        wrap(entity).Teleport({ position: new Vec3(1, 2, 3), angles: "0 45 0" })
+        expect(fired).toEqual([
+            {
+                input: "__nativeTeleport",
+                target: entity,
+                value: { position: new Vec3(1, 2, 3), angles: { pitch: 0, yaw: 45, roll: 0 }, velocity: undefined, angularVelocity: undefined }
+            }
+        ])
+    })
+
+    test("Teleport() with no arguments still fires the Teleport input", () => {
+        const entity = asEntity(new FakeEntity("tp", "point_teleport"))
+        wrap(entity).Teleport(undefined, { delay: 2 })
+        expect(fired).toEqual([{ target: entity, input: "Teleport", value: undefined, caller: undefined, activator: undefined, delay: 2 }])
     })
 })
 

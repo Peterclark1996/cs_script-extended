@@ -51,6 +51,10 @@ export const toQAngle = (angle: AngleInput | undefined): QAngle | undefined => {
     return { pitch: angle.x, yaw: angle.y, roll: angle.z }
 }
 
+/** Tell the deprecated positional `Teleport(position, angles, velocity)` call apart from `Teleport(args, params)`. */
+const isPositionalTeleport = (first: unknown, second: unknown, third: unknown): boolean =>
+    first === null || second === null || third !== undefined || (typeof first === "object" && first !== null && "x" in first)
+
 export interface TeleportArgs {
     position?: VectorInput
     angles?: AngleInput
@@ -114,6 +118,10 @@ export class TypedEntity<TRaw extends Entity = Entity> {
     GetLocalVelocity(): Vec3 {
         return new Vec3(this.raw.GetLocalVelocity())
     }
+    /** @deprecated Misspelled in cs_script itself and slated for removal there. Use {@link GetLocalVelocity}. */
+    GetLocalVelcoity(): Vec3 {
+        return new Vec3(this.raw.GetLocalVelocity())
+    }
     GetAbsAngularVelocity(): Vec3 {
         return new Vec3(this.raw.GetAbsAngularVelocity())
     }
@@ -131,16 +139,28 @@ export class TypedEntity<TRaw extends Entity = Entity> {
      * Some entities (e.g. `point_teleport`) also have a parameterless `Teleport` *input*;
      * calling this with no arguments fires that input instead.
      */
-    Teleport(newValues?: TeleportArgs, params?: FireParams): void {
-        if (newValues === undefined) {
-            this.Input("Teleport", undefined, params)
+    Teleport(newValues?: TeleportArgs, params?: FireParams): void
+    /** @deprecated Mirrors the positional overload cs_script is removing. Use the `TeleportArgs` object form. */
+    Teleport(newPosition: VectorInput | null, newAngles: AngleInput | null, newVelocity: VectorInput | null): void
+    Teleport(newValues?: TeleportArgs | VectorInput | null, params?: FireParams | AngleInput | null, newVelocity?: VectorInput | null): void {
+        if (isPositionalTeleport(newValues, params, newVelocity)) {
+            this.raw.Teleport({
+                position: (newValues as VectorInput | null) ?? undefined,
+                angles: toQAngle((params as AngleInput | null) ?? undefined),
+                velocity: newVelocity ?? undefined
+            })
             return
         }
+        if (newValues === undefined) {
+            this.Input("Teleport", undefined, params as FireParams | undefined)
+            return
+        }
+        const args = newValues as TeleportArgs
         this.raw.Teleport({
-            position: newValues.position,
-            angles: toQAngle(newValues.angles),
-            velocity: newValues.velocity,
-            angularVelocity: newValues.angularVelocity
+            position: args.position,
+            angles: toQAngle(args.angles),
+            velocity: args.velocity,
+            angularVelocity: args.angularVelocity
         })
     }
     /**
@@ -248,6 +268,18 @@ export class TypedEntity<TRaw extends Entity = Entity> {
         this.raw.Remove()
     }
 }
+
+/**
+ * Compile-time guarantee that a `TypedEntity` (and therefore every generated FGD entity interface,
+ * since they all extend it) can be passed anywhere a native `Entity` is expected.
+ *
+ * `TypedEntity` re-declares the whole native `Entity` surface rather than extending the class, so
+ * this assertion is what stops the two drifting apart: if cs_script adds a method to `Entity` that
+ * `TypedEntity` does not cover, this line fails the build instead of the failure surfacing in
+ * consumer projects as "Property 'X' is missing in type 'PropDynamic' but required in type 'Entity'".
+ */
+type AssertTrue<T extends true> = T
+export type _TypedEntityIsAssignableToNativeEntity = AssertTrue<TypedEntity extends Entity ? true : false>
 
 /**
  * A wrapped native entity: everything `TypedEntity` provides (entity I/O, `Vec3`/`Euler` results)
