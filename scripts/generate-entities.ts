@@ -165,6 +165,17 @@ const generate = (classes: ResolvedEntityClass[]): string => {
     }
     lines.push("}")
     lines.push("")
+
+    // Every input name, including the ones skipped from the interfaces above because TypedEntity
+    // implements them (Kill, SetParent, ...) or because they are not valid identifiers. Input-name
+    // suggestions come from here, not from the interface keys.
+    lines.push("export interface EntityInputMap {")
+    for (const cls of classes) {
+        const inputs = [...new Set(cls.inputs.map(input => input.name))].sort().map(name => JSON.stringify(name))
+        lines.push(`    "${cls.name}": ${inputs.length > 0 ? inputs.join(" | ") : "never"}`)
+    }
+    lines.push("}")
+    lines.push("")
     lines.push("export type EntityClassName = keyof EntityClassNameMap")
     lines.push("")
 

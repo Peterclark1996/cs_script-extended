@@ -9,9 +9,9 @@ import type {
     CustomHudLayout as NativeCustomHudLayout,
     PointTemplate
 } from "cs_script/point_script"
-import type { EntityClassNameMap, EntityOutputMap } from "../generated/entities.js"
+import type { EntityClassNameMap, EntityInputMap, EntityOutputMap } from "../generated/entities.js"
 import type { MapRegistry } from "./index.js"
-import type { AnyEntity, TypedEntity, Wrapped, WrappedMembers } from "./typed-entity.js"
+import type { AnyEntity, Wrapped, WrappedMembers } from "./typed-entity.js"
 
 type RegistryEntities = MapRegistry extends { entities: infer E } ? E : Record<never, never>
 type RegistryTemplates = MapRegistry extends { templates: infer T } ? T : Record<never, never>
@@ -96,12 +96,25 @@ export type SpawnedTemplate<T> = (T extends keyof RegistryTemplates
 /** Valid output names for a typed entity (any string for plain/unknown entities). */
 export type OutputNamesOf<T> = T extends { readonly __entityClass?: infer C } ? ([C] extends [keyof EntityOutputMap] ? EntityOutputMap[C] : string) : string
 
-/** Valid input names for a typed entity (any string for plain/unknown entities). */
+/**
+ * Valid input names for a typed entity (any string for plain/unknown entities).
+ *
+ * Read from the FGD's input list rather than the generated interface's keys: inputs that
+ * TypedEntity implements itself (`Kill`, `SetParent`, `SetHealth`, ...) are left out of the
+ * interfaces but are still inputs you can fire by name.
+ */
 export type InputNamesOf<T> = T extends { readonly __entityClass?: infer C }
-    ? [C] extends [keyof EntityClassNameMap]
-        ? Exclude<keyof EntityClassNameMap[C], keyof TypedEntity | "__entityClass"> | (string & {})
+    ? [C] extends [keyof EntityInputMap]
+        ? EntityInputMap[C] | (string & {})
         : string
     : string
+
+// Compile-time checks: inputs TypedEntity implements natively must still be suggested.
+type AssertTrue<T extends true> = T
+type IsSuggested<C extends keyof EntityClassNameMap, I extends string> = [Extract<InputNamesOf<EntityClassNameMap[C]>, I>] extends [never] ? false : true
+export type _KillIsSuggested = AssertTrue<IsSuggested<"func_breakable", "Kill">>
+export type _SetParentIsSuggested = AssertTrue<IsSuggested<"prop_dynamic", "SetParent">>
+export type _SetHealthIsSuggested = AssertTrue<IsSuggested<"func_breakable", "SetHealth">>
 
 /** Valid input names for an entity referenced by target name. */
 export type InputNamesForName<N> = N extends keyof RegistryEntities ? InputNamesOf<WrappedEntityForName<N>> : string

@@ -16,7 +16,7 @@ import type {
 } from "cs_script/point_script"
 import { Instance as Native, Entity as NativeEntity } from "cs_script/point_script"
 import { entityInputs } from "../generated/inputs.js"
-import type { OutputNamesOf } from "./registry.js"
+import type { InputNamesOf, OutputNamesOf } from "./registry.js"
 
 /** Anything shaped like a position/direction. `Vec3` from `@s2ze/math` and Valve's `Vector` both qualify. */
 export type VectorInput = { x: number; y: number; z: number }
@@ -146,8 +146,8 @@ export class TypedEntity<TRaw extends Entity = Entity> {
         this.raw = raw
     }
 
-    /** Fire an arbitrary input on this entity via the I/O system. */
-    Input(input: string, value?: InputValue, params?: FireParams): void {
+    /** Fire an arbitrary input on this entity via the I/O system. The FGD's inputs for this class are suggested. */
+    Input(input: InputNamesOf<this> | (string & {}), value?: InputValue, params?: FireParams): void {
         Native.EntFireAtTarget({
             target: this.raw,
             input,

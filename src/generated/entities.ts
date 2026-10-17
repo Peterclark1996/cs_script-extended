@@ -33,6 +33,10 @@ export interface AmbientGeneric extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -85,6 +89,10 @@ export interface CableDynamic extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -166,6 +174,43 @@ export interface CommentaryAuto extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+}
+
+/** In-map counter-terrorist rush intro. */
+export interface CounterterroristRushIntro extends TypedEntity {
+    readonly __entityClass?: "counterterrorist_rush_intro"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** In-map counter-terrorist team intro variant #1. */
@@ -195,6 +240,10 @@ export interface CounterterroristTeamIntro extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** In-map counter-terrorist team intro variant #2. */
@@ -224,6 +273,10 @@ export interface CounterterroristTeamIntroVariant2 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** In-map counter-terrorist wingman intro. */
@@ -253,6 +306,10 @@ export interface CounterterroristWingmanIntro extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** One of two corners needed to define the minimap boundaries (extend to support multilevel maps). */
@@ -260,9 +317,53 @@ export interface CsMinimapBoundary extends TypedEntity {
     readonly __entityClass?: "cs_minimap_boundary"
 }
 
-/** Location on the map where to place pet. */
-export interface CsPetPlacement extends TypedEntity {
-    readonly __entityClass?: "cs_pet_placement"
+/** Sets the minimap image for any player within this volume. */
+export interface CsMinimapVolume extends TypedEntity {
+    readonly __entityClass?: "cs_minimap_volume"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+    SetParentWithOffset(value?: InputValue, params?: FireParams): void
+    SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
+    SetParentAttachment(value: string, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on it's parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. The entity will maintain it's position relative to the parent at the time it is attached. */
+    SetParentAttachmentMaintainOffset(value: string, params?: FireParams): void
+    /** Removes this entity from the the movement hierarchy, leaving it free to move independently. */
+    ClearParent(params?: FireParams): void
+    /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
+    FollowEntity(value: string, params?: FireParams): void
+    /** Enable this entity. */
+    Enable(params?: FireParams): void
+    /** Disable this entity. */
+    Disable(params?: FireParams): void
+    /** Toggles this trigger between enabled and disabled states. */
+    Toggle(params?: FireParams): void
 }
 
 /** This entity indicates the FOV override for cascading shadow maps.   . */
@@ -302,6 +403,10 @@ export interface DzDoor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -375,6 +480,10 @@ export interface EndOfMatch extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity used to spawn blood effects. */
@@ -404,6 +513,10 @@ export interface EnvBlood extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -445,6 +558,10 @@ export interface EnvCombinedLightProbeVolume extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -492,6 +609,10 @@ export interface EnvCredits extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start the intro credits rolling. */
     RollCredits(params?: FireParams): void
     /** Start the outro credits rolling. */
@@ -527,6 +648,10 @@ export interface EnvCsPlace extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An env_cubemap with box projection. */
@@ -556,6 +681,10 @@ export interface EnvCubemapBox extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -598,6 +727,10 @@ export interface EnvCubemapFog extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -631,6 +764,10 @@ export interface EnvDecal extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -670,6 +807,10 @@ export interface EnvEntityIgniter extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Ignite the target entity. */
     Ignite(params?: FireParams): void
 }
@@ -701,6 +842,10 @@ export interface EnvEntityMaker extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -744,6 +889,10 @@ export interface EnvExplosion extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -785,6 +934,10 @@ export interface EnvFade extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start the screen fade. */
     Fade(params?: FireParams): void
 }
@@ -816,6 +969,10 @@ export interface EnvFire extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -865,6 +1022,10 @@ export interface EnvFiresensor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -908,6 +1069,10 @@ export interface EnvFiresource extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -951,6 +1116,10 @@ export interface EnvFogController extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the fog start distance. */
     SetStartDist(value: number, params?: FireParams): void
     /** Set the fog end distance. */
@@ -1013,6 +1182,10 @@ export interface EnvGradientFog extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -1066,6 +1239,10 @@ export interface EnvHudhint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Shows the hint message. */
     ShowHudHint(params?: FireParams): void
     /** Hides the hint message. */
@@ -1099,6 +1276,10 @@ export interface EnvInstructorHint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start showing the hint. If an entity name is passed as a parameter, the hint is shown only to that entity. */
     ShowHint(value: string, params?: FireParams): void
     /** Stop showing the hint if it hasn't already timed out. */
@@ -1132,6 +1313,10 @@ export interface EnvLightProbeVolume extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1175,6 +1360,10 @@ export interface EnvMessage extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Shows the message and plays the sound. */
     ShowMessage(params?: FireParams): void
 }
@@ -1206,6 +1395,10 @@ export interface EnvParticleGlow extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1261,6 +1454,10 @@ export interface EnvParticlescript extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1302,6 +1499,10 @@ export interface EnvPhysexplosion extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1343,6 +1544,10 @@ export interface EnvPhysimpact extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1383,6 +1588,10 @@ export interface EnvPlayerVisibility extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -1422,6 +1631,10 @@ export interface EnvShake extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1440,6 +1653,11 @@ export interface EnvShake extends TypedEntity {
     StartShake(params?: FireParams): void
     /** Stop the shake. */
     StopShake(params?: FireParams): void
+}
+
+/** Continuously shakes the camera of any player whose view is inside this box. */
+export interface EnvShakeVolume extends TypedEntity {
+    readonly __entityClass?: "env_shake_volume"
 }
 
 /** An entity that shoots models, or sprites, out of its origin. */
@@ -1469,6 +1687,10 @@ export interface EnvShooter extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1514,6 +1736,10 @@ export interface EnvSoundscape extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1559,6 +1785,10 @@ export interface EnvSoundscapeProxy extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1598,6 +1828,10 @@ export interface EnvSoundscapeTriggerable extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1643,6 +1877,10 @@ export interface EnvSpark extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1690,6 +1928,10 @@ export interface EnvTilt extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1733,6 +1975,10 @@ export interface EnvViewpunch extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -1774,6 +2020,10 @@ export interface EnvWind extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** A filter that filters by the mass of the activator. */
@@ -1803,6 +2053,10 @@ export interface FilterActivatorAttributeInt extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -1834,6 +2088,10 @@ export interface FilterActivatorClass extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -1865,6 +2123,10 @@ export interface FilterActivatorContext extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -1896,6 +2158,10 @@ export interface FilterActivatorMassGreater extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -1927,6 +2193,10 @@ export interface FilterActivatorModel extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -1958,6 +2228,10 @@ export interface FilterActivatorName extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -1989,6 +2263,10 @@ export interface FilterActivatorTeam extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -2020,6 +2298,10 @@ export interface FilterDamageType extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -2051,6 +2333,10 @@ export interface FilterEnemy extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -2082,6 +2368,10 @@ export interface FilterLos extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -2113,6 +2403,10 @@ export interface FilterModifier extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -2144,6 +2438,10 @@ export interface FilterMulti extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
     AddFilter(value?: InputValue, params?: FireParams): void
@@ -2177,6 +2475,10 @@ export interface FilterProximity extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Test the activator against the filter and fires OnPass or OnFail output. */
     TestActivator(params?: FireParams): void
 }
@@ -2208,6 +2510,10 @@ export interface FlashbangProjectile extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Specify how many seconds before it explodes. */
     SetTimer(value: number, params?: FireParams): void
 }
@@ -2239,6 +2545,10 @@ export interface FuncBombTarget extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2278,6 +2588,10 @@ export interface FuncBreakable extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets the entity to use as damage filter. Pass in an empty string to clear the damage filter. */
     SetDamageFilter(value: string, params?: FireParams): void
     /** Turn shadow off. */
@@ -2343,6 +2657,10 @@ export interface FuncBrush extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2404,6 +2722,10 @@ export interface FuncButton extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2463,6 +2785,10 @@ export interface FuncBuyzone extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     Enable(params?: FireParams): void
     Disable(params?: FireParams): void
 }
@@ -2494,6 +2820,10 @@ export interface FuncClipInteractionLayer extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2537,6 +2867,10 @@ export interface FuncClipVphysics extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -2570,6 +2904,10 @@ export interface FuncConveyor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2619,6 +2957,10 @@ export interface FuncDoor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2680,6 +3022,10 @@ export interface FuncDoorRotating extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2741,6 +3087,10 @@ export interface FuncGuntarget extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2790,6 +3140,10 @@ export interface FuncHostageRescue extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2835,6 +3189,10 @@ export interface FuncMovelinear extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2894,6 +3252,10 @@ export interface FuncNavBlocker extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Starts blocking nav areas. */
     BlockNav(value: string, params?: FireParams): void
     /** Stops blocking nav areas. */
@@ -2927,6 +3289,10 @@ export interface FuncNavGenProj extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -2970,6 +3336,10 @@ export interface FuncNavMarkup extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3013,6 +3383,10 @@ export interface FuncPhysbox extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets the entity to use as damage filter. Pass in an empty string to clear the damage filter. */
     SetDamageFilter(value: string, params?: FireParams): void
     /** Turn shadow off. */
@@ -3088,6 +3462,10 @@ export interface FuncPhysicalButton extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3147,6 +3525,10 @@ export interface FuncPlatrot extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3200,6 +3582,10 @@ export interface FuncRotButton extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3253,6 +3639,10 @@ export interface FuncRotating extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3329,6 +3719,10 @@ export interface FuncTabletBlocker extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** A moving train that follows a path of path_track entities, shoots at the player, and can be killed.<br>NOTE: Build your train so that the front of the train is facing down the X axis. When it spawns it will automatically rotate to face the next path_track on the path. */
@@ -3358,6 +3752,10 @@ export interface FuncTanktrain extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3423,6 +3821,10 @@ export interface FuncTimescale extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start blending to the desired timescale. */
     Start(params?: FireParams): void
     /** Stop and blend back to the default timescale (1.0f). */
@@ -3458,6 +3860,10 @@ export interface FuncTrackautochange extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3503,6 +3909,10 @@ export interface FuncTrackchange extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3546,6 +3956,10 @@ export interface FuncTracktrain extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3636,6 +4050,10 @@ export interface FuncUseableladder extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3678,6 +4096,10 @@ export interface FuncWater extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3717,6 +4139,10 @@ export interface GameEnd extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** End the multiplayer game. */
     EndGame(params?: FireParams): void
 }
@@ -3748,6 +4174,10 @@ export interface GameGibManager extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the max gib count. */
     SetMaxPieces(value: number, params?: FireParams): void
 }
@@ -3779,6 +4209,10 @@ export interface GameMoney extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the money value that will be awarded. (without awarding it) */
     SetMoneyAmount(params?: FireParams): void
     /** Add money to players on team TERRORIST. */
@@ -3818,6 +4252,10 @@ export interface GamePlayerEquip extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** This will force all connected players to take the weapon(s) specified. */
     TriggerForAllPlayers(params?: FireParams): void
     /** This will force the player who activated to equip the specified weapon. */
@@ -3851,6 +4289,10 @@ export interface GameRagdollManager extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the Max Ragdoll Count. */
     SetMaxRagdollCount(value: number, params?: FireParams): void
 }
@@ -3882,6 +4324,10 @@ export interface GameText extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Display the message text. */
     Display(params?: FireParams): void
     /** Set the text to display. */
@@ -3915,6 +4361,10 @@ export interface GameWeaponManager extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Adjust the ammo modifier. */
     SetAmmoModifier(value: number, params?: FireParams): void
 }
@@ -3946,6 +4396,10 @@ export interface GameZonePlayer extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -3987,6 +4441,10 @@ export interface Gibshooter extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4028,6 +4486,10 @@ export interface HammerUpdateignorelist extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Hostage. A hostage NPC will spawn at this point.\n\nThere are usually four hostages placed in each hostage rescue map. The model for each Hostage is randomly chosen. */
@@ -4057,6 +4519,10 @@ export interface HostageEntity extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** This entity marks the start point for counter-terrorists in Arms Race. Should be placed at least 128 units away from each other and surrounding walls */
@@ -4086,6 +4552,10 @@ export interface InfoArmsraceCounterterrorist extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets this spawn point as enabled. */
     SetEnabled(params?: FireParams): void
     /** Sets this spawn point as disabled. */
@@ -4121,6 +4591,10 @@ export interface InfoArmsraceTerrorist extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets this spawn point as enabled. */
     SetEnabled(params?: FireParams): void
     /** Sets this spawn point as disabled. */
@@ -4156,6 +4630,10 @@ export interface InfoConstraintAnchor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4200,6 +4678,10 @@ export interface InfoDeathmatchSpawn extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets this spawn point as enabled. */
     SetEnabled(params?: FireParams): void
     /** Sets this spawn point as disabled. */
@@ -4235,6 +4717,10 @@ export interface InfoEnemyTerroristSpawn extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets this spawn point as enabled. */
     SetEnabled(params?: FireParams): void
     /** Sets this spawn point as disabled. */
@@ -4270,6 +4756,10 @@ export interface InfoHostageSpawn extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that defines an intermission spot where dead players will float until they respawn. */
@@ -4304,6 +4794,10 @@ export interface InfoMapParameters extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Fires win conditions for the win. */
     FireWinCondition(value: number, params?: FireParams): void
 }
@@ -4335,6 +4829,10 @@ export interface InfoMapRegion extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that's immediately removed on spawning. Useful as a spotlight target. */
@@ -4364,6 +4862,10 @@ export interface InfoNull extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Offscreen Panorama Texture */
@@ -4393,6 +4895,10 @@ export interface InfoOffscreenPanoramaTexture extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Add a CSS class to the panel. */
     AddCSSClass(value: string, params?: FireParams): void
     /** Remove a CSS class from the panel. */
@@ -4426,6 +4932,10 @@ export interface InfoParadropDenial extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that spawns a particle system built using the particle editor. */
@@ -4455,6 +4965,10 @@ export interface InfoParticleSystem extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4515,6 +5029,10 @@ export interface InfoParticleTarget extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4554,6 +5072,10 @@ export interface InfoPlayerCounterterrorist extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets this spawn point as enabled. */
     SetEnabled(params?: FireParams): void
     /** Sets this spawn point as disabled. */
@@ -4589,6 +5111,10 @@ export interface InfoPlayerStart extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -4624,6 +5150,10 @@ export interface InfoPlayerTerrorist extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets this spawn point as enabled. */
     SetEnabled(params?: FireParams): void
     /** Sets this spawn point as disabled. */
@@ -4659,6 +5189,10 @@ export interface InfoSpawngroupLandmark extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Logical entity that starts async loading or unloading a level. */
@@ -4688,6 +5222,10 @@ export interface InfoSpawngroupLoadUnload extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start loading the level. */
     StartSpawnGroupLoad(params?: FireParams): void
     /** Activate the loaded spawn group. */
@@ -4723,6 +5261,10 @@ export interface InfoTarget extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4762,6 +5304,10 @@ export interface InfoTargetInstructorHint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4801,6 +5347,10 @@ export interface InfoTargetServerOnly extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4840,6 +5390,10 @@ export interface InfoTeleportDestination extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4879,6 +5433,10 @@ export interface InfoVisibilityBox extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -4912,6 +5470,10 @@ export interface ItemDefuser extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -4951,6 +5513,10 @@ export interface KeyframeRope extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -4996,6 +5562,10 @@ export interface KeyframeTrack extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -5035,6 +5605,10 @@ export interface LightBarn extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -5065,6 +5639,8 @@ export interface LightBarn extends TypedEntity {
     SetFogStrength(value: number, params?: FireParams): void
     /** Set the fog multiplier, which defaults to 1. */
     SetFogScale(value: number, params?: FireParams): void
+    /** Set the indirect bounce multiplier. */
+    SetBounceScale(value: number, params?: FireParams): void
 }
 
 /** Sets the color and angle of the light from the sun and sky.<br><br>Typical setup:<br>1. Create an <b>env_sky</b> entity to use as your skybox<br>2. Create a <b>light_environment</b> entity and set <b>Sky IBL Source</b> to the name of the <b>env_sky</b> entity<br>3. Right-click on your <b>light_environment</b> entity and select 'Selected environment light -> Estimate lighting from HDR skybox'<br>4. Adjust angle and brightness of the sunlight as you see fit */
@@ -5133,6 +5709,10 @@ export interface LightOmni2 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -5163,6 +5743,8 @@ export interface LightOmni2 extends TypedEntity {
     SetFogStrength(value: number, params?: FireParams): void
     /** Set the fog multiplier, which defaults to 1. */
     SetFogScale(value: number, params?: FireParams): void
+    /** Set the indirect bounce multiplier. */
+    SetBounceScale(value: number, params?: FireParams): void
 }
 
 /** A rectangular or disk shaped light */
@@ -5192,6 +5774,10 @@ export interface LightRect extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -5222,6 +5808,8 @@ export interface LightRect extends TypedEntity {
     SetFogStrength(value: number, params?: FireParams): void
     /** Set the fog multiplier, which defaults to 1. */
     SetFogScale(value: number, params?: FireParams): void
+    /** Set the indirect bounce multiplier. */
+    SetBounceScale(value: number, params?: FireParams): void
 }
 
 /** An entity that is used to look for opportunities to autosave. */
@@ -5251,6 +5839,10 @@ export interface LogicActiveAutosave extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the entity */
     Enable(params?: FireParams): void
     /** Enable the entity */
@@ -5284,6 +5876,10 @@ export interface LogicActivityevent extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Fires the specified activity event. */
     FireEvent(params?: FireParams): void
     /** Set the name of the entity to associate this event with. */
@@ -5317,6 +5913,10 @@ export interface LogicAuto extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that is used to force an autosave. */
@@ -5346,6 +5946,10 @@ export interface LogicAutosave extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force an autosave. */
     Save(params?: FireParams): void
     /** Force an autosave as autosavedangerous.sav. If the player is alive after the passed number of seconds it replaces the standard auto save. */
@@ -5381,6 +5985,10 @@ export interface LogicBranch extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the boolean value without performing the comparison. Use this to hold a value for a future test. */
     SetValue(value: boolean, params?: FireParams): void
     /** Set the boolean value and test it, firing OnTrue or OnFalse based on the new value. */
@@ -5420,6 +6028,10 @@ export interface LogicBranchListener extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Tests the state of all the logic_branches in the list and fires the appropriate output. */
     Test(params?: FireParams): void
 }
@@ -5451,6 +6063,10 @@ export interface LogicCase extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Compares the Input value to the case values, and fires the appropriate output, if any. */
     InValue(value: string, params?: FireParams): void
     /** Fires a random OnCase output with at least one connection. */
@@ -5488,6 +6104,10 @@ export interface LogicCollisionPair extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable collisions between the first and second entity. */
     EnableCollisions(params?: FireParams): void
     /** Disable collisions between the first and second entity. */
@@ -5523,6 +6143,10 @@ export interface LogicCompare extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the value that will be compared against the compare value. */
     SetValue(value: number, params?: FireParams): void
     /** Set the value that will be compared against the compare value and performs the comparison. */
@@ -5560,6 +6184,10 @@ export interface LogicEventlistener extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the logic_eventlistener. */
     Enable(params?: FireParams): void
     /** Disable the logic_eventlistener. */
@@ -5593,6 +6221,10 @@ export interface LogicGamestateReport extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the entity */
     Enable(params?: FireParams): void
     /** Disable the entity */
@@ -5626,6 +6258,10 @@ export interface LogicLineto extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that can measure the movement of an entity relative to another entity and apply that movement to a third entity. */
@@ -5655,6 +6291,10 @@ export interface LogicMeasureMovement extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the Entity to Measure, whose movement should be measured. */
     SetMeasureTarget(value: string, params?: FireParams): void
     /** Set the Measure Reference entity. */
@@ -5698,6 +6338,10 @@ export interface LogicMulticompare extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Input value */
     InputValue(value: number, params?: FireParams): void
     /** Compares the values and fires appropriate outputs */
@@ -5731,6 +6375,10 @@ export interface LogicNavigation extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Turn on. The Navigation Entity will have its navigation properties set. */
     TurnOn(params?: FireParams): void
     /** Turn off. The Navigation Entity will have its navigation properties returned to the default settings. */
@@ -5766,6 +6414,10 @@ export interface LogicNpcCounterAabb extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the entity */
     Enable(params?: FireParams): void
     /** Disable the entity */
@@ -5801,6 +6453,10 @@ export interface LogicNpcCounterObb extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the entity */
     Enable(params?: FireParams): void
     /** Disable the entity */
@@ -5836,6 +6492,10 @@ export interface LogicNpcCounterRadius extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the entity */
     Enable(params?: FireParams): void
     /** Disable the entity */
@@ -5871,6 +6531,10 @@ export interface LogicPlayerproxy extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets the entity to use as damage filter. Pass in an empty string to clear the damage filter. */
     SetDamageFilter(value: string, params?: FireParams): void
     /** Requests the current player's health from the proxy. This will fire the PlayerHealth output with the value. */
@@ -5920,6 +6584,10 @@ export interface LogicRelay extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -5956,6 +6624,10 @@ export interface LogicScript extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that fires a timer event at regular, or random, intervals. It can also be set to oscillate betweena high and low end, in which case it will fire alternating high/low outputs each time it fires. */
@@ -5985,6 +6657,10 @@ export interface LogicTimer extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -6038,6 +6714,10 @@ export interface MapPreviewCameraPath extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 export interface MapPreviewCameraPathNode extends TypedEntity {
@@ -6066,6 +6746,10 @@ export interface MapPreviewCameraPathNode extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Markup group entity; add the group's targetname to the 'Markup Groups' field of a markup entity to add that entity to this group */
@@ -6095,6 +6779,10 @@ export interface MarkupGroup extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6138,6 +6826,10 @@ export interface MarkupVolume extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6181,6 +6873,10 @@ export interface MarkupVolumeTagged extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6224,6 +6920,10 @@ export interface MarkupVolumeWithRef extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6267,6 +6967,10 @@ export interface MathColorblend extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Input value and fire the output with the remapped value. */
     InValue(value: number, params?: FireParams): void
 }
@@ -6298,6 +7002,10 @@ export interface MathCounter extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -6349,6 +7057,10 @@ export interface MathRemap extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -6384,6 +7096,10 @@ export interface MomentaryRotButton extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6410,45 +7126,6 @@ export interface MomentaryRotButton extends TypedEntity {
     SetPosition(value: string, params?: FireParams): void
     /** Immediately teleport to a position. The parameter must be a value between 0 and 1, where 0 is the unrotated position and 1 is the rotated position + 'Distance'. */
     SetPositionImmediately(value: string, params?: FireParams): void
-}
-
-/** Keyframed Move Behavior */
-export interface MoveKeyframed extends TypedEntity {
-    readonly __entityClass?: "move_keyframed"
-    /** Load and execute a script file */
-    RunScriptFile(value: string, params?: FireParams): void
-    /** Execute a fragment of script code */
-    RunScriptCode(value: string, params?: FireParams): void
-    /** Call a script function */
-    CallScriptFunction(value: string, params?: FireParams): void
-    /** Calls a script function from this entity's private script scope. */
-    CallPrivateScriptFunction(value: string, params?: FireParams): void
-    /** Calls a script function in the global script scope. */
-    CallGlobalScriptFunction(value: string, params?: FireParams): void
-    /** Removes this entity and all its children from the world. */
-    KillHierarchy(params?: FireParams): void
-    /** Removes this entity, all its children, and anything constrained to it, from the world. */
-    KillConstrained(params?: FireParams): void
-    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
-    AddOutput(value: string, params?: FireParams): void
-    /** Causes this entity's OnUser1 output to be fired. */
-    FireUser1(params?: FireParams): void
-    /** Causes this entity's OnUser2 output to be fired. */
-    FireUser2(params?: FireParams): void
-    /** Causes this entity's OnUser3 output to be fired. */
-    FireUser3(params?: FireParams): void
-    /** Causes this entity's OnUser4 output to be fired. */
-    FireUser4(params?: FireParams): void
-    SetParentWithOffset(value?: InputValue, params?: FireParams): void
-    SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
-    /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
-    SetParentAttachment(value: string, params?: FireParams): void
-    /** Change this entity to attach to a specific attachment point on it's parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. The entity will maintain it's position relative to the parent at the time it is attached. */
-    SetParentAttachmentMaintainOffset(value: string, params?: FireParams): void
-    /** Removes this entity from the the movement hierarchy, leaving it free to move independently. */
-    ClearParent(params?: FireParams): void
-    /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
-    FollowEntity(value: string, params?: FireParams): void
 }
 
 /** The first node in set of nodes that are used to place ropes in the world. It should connect to 1 or more keyframe_rope entities. */
@@ -6478,6 +7155,10 @@ export interface MoveRope extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6523,6 +7204,10 @@ export interface MoveTrack extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6533,6 +7218,11 @@ export interface MoveTrack extends TypedEntity {
     ClearParent(params?: FireParams): void
     /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
     FollowEntity(value: string, params?: FireParams): void
+}
+
+/** This entity can be spectated when all teammates are no longer alive. */
+export interface ObservableElement extends TypedEntity {
+    readonly __entityClass?: "observable_element"
 }
 
 /** Generic path point */
@@ -6562,6 +7252,10 @@ export interface PathCorner extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6618,6 +7312,10 @@ export interface PathParticleRopeClientside extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Specifies a path that will be exported to game and can be referenced by other entities */
@@ -6647,6 +7345,10 @@ export interface PathSimple extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity used to build paths for other entities to follow. Each path_track is a node on the path, each holding the name of the next path_track in the path. */
@@ -6676,6 +7378,10 @@ export interface PathTrack extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -6727,6 +7433,10 @@ export interface PhysBallsocket extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -6762,6 +7472,10 @@ export interface PhysConstraint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -6797,6 +7511,10 @@ export interface PhysGenericconstraint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -6860,6 +7578,10 @@ export interface PhysHinge extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -6909,6 +7631,10 @@ export interface PhysHingeLocal extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -6958,6 +7684,10 @@ export interface PhysKeepupright extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the controller. */
     TurnOn(params?: FireParams): void
     /** Disable the controller. */
@@ -6991,6 +7721,10 @@ export interface PhysLengthconstraint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -7026,6 +7760,10 @@ export interface PhysMagnet extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -7081,6 +7819,10 @@ export interface PhysMotor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets target speed */
     SetSpeed(value: number, params?: FireParams): void
     SetSpinUpTime(value?: InputValue, params?: FireParams): void
@@ -7121,6 +7863,10 @@ export interface PhysPulleyconstraint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -7156,6 +7902,10 @@ export interface PhysRagdollconstraint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -7191,6 +7941,10 @@ export interface PhysRagdollmagnet extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -7234,6 +7988,10 @@ export interface PhysSlideconstraint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -7275,6 +8033,10 @@ export interface PhysSplineconstraint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force the constraint to break. */
     Break(params?: FireParams): void
     /** Enable the constraint.  Do this when the objects don't exist when the constraint spawns - or when you have deactivated the constraint.  Broken constraints can NOT be turned on.  They have been deleted. */
@@ -7318,6 +8080,10 @@ export interface PhysSpring extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the spring rest length. */
     SetRestLength(value: number, params?: FireParams): void
     /** Increase the spring rest length by the given amount. */
@@ -7357,6 +8123,10 @@ export interface PhysThruster extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Turn the force on */
     Activate(params?: FireParams): void
     /** Turn the force off */
@@ -7392,6 +8162,10 @@ export interface PhysTorque extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Turn the force on */
     Activate(params?: FireParams): void
     /** Turn the force off */
@@ -7427,6 +8201,10 @@ export interface PointAnglesensor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -7474,6 +8252,10 @@ export interface PointAngularvelocitysensor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Checks to see if the Target Entity's angular velocity meets or exceeds the Threshold Velocity, firing either the OnGreaterThanOrEqualTo or OnLessThan output based on the result. */
     Test(params?: FireParams): void
     /** Checks to see if the Target Entity's angular velocity meets or exceeds the Threshold Velocity. Once the Fire Interval expires, fires the appropriate test result output if the result is stable throughout the Fire Interval. */
@@ -7507,6 +8289,10 @@ export interface PointBroadcastclientcommand extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Command to execute. */
     Command(value: string, params?: FireParams): void
 }
@@ -7548,6 +8334,10 @@ export interface PointCamera extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Changes camera's FOV over time */
     ChangeFOV(value: string, params?: FireParams): void
     /** Turn the camera on, and turn all other cameras off. */
@@ -7609,6 +8399,10 @@ export interface PointCameraVerticalFov extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that issues commands to the client console, as if it was typed in by the player (if activator is a player, or the local player in single player). */
@@ -7638,6 +8432,10 @@ export interface PointClientcommand extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Command to execute. */
     Command(value: string, params?: FireParams): void
 }
@@ -7668,6 +8466,10 @@ export interface PointClientuiDialog extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the UI. */
     Enable(params?: FireParams): void
     /** Disable the UI (may hide it). */
@@ -7700,6 +8502,10 @@ export interface PointClientuiWorldPanel extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the UI. */
     Enable(params?: FireParams): void
     /** Disable the UI (may hide it). */
@@ -7754,6 +8560,10 @@ export interface PointClientuiWorldTextPanel extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the UI. */
     Enable(params?: FireParams): void
     /** Disable the UI (may hide it). */
@@ -7815,6 +8625,10 @@ export interface PointCommentaryNode extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -7835,6 +8649,11 @@ export interface PointCommentaryNode extends TypedEntity {
     Disable(params?: FireParams): void
     /** Set a new origin for this commentary node. If it's not in use, it'll teleport to this location immediately. If it's currently being listened to, it'll return to this location when it finishes playing. */
     SetNewOrigin(value: string, params?: FireParams): void
+}
+
+/** Confines the death camera. If the death camera starts within this box, the camera is kept inside it. */
+export interface PointDeathcamBounds extends TypedEntity {
+    readonly __entityClass?: "point_deathcam_bounds"
 }
 
 /** An entity used by the -makedevshots system, which automatically takes screenshots at the position of every devshot camera in the level. */
@@ -7874,6 +8693,10 @@ export interface PointDzWeaponspawn extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Weapon spawn group. */
@@ -7903,6 +8726,10 @@ export interface PointDzWeaponspawnGroup extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity used to move a motion-disabled prop when it enables motion. Parent this entity to the prop, and when the prop has its motion enabled, it will immediately teleport to the origin of this entity. */
@@ -7947,6 +8774,10 @@ export interface PointEntityFinder extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Find an entity that meets the specified criteria.  Will fire OutEntity if found and pass the entity as !Caller. */
     FindEntity(params?: FireParams): void
 }
@@ -7978,6 +8809,10 @@ export interface PointGamestatsCounter extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -8015,6 +8850,10 @@ export interface PointHurt extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Force a single fire, damaging either the Target Entity or all entities within the radius. */
     Hurt(params?: FireParams): void
     /** Enable this entity. It will start damaging entities everytime it fires, and refire based upon the specified Delay. */
@@ -8052,6 +8891,10 @@ export interface PointInstructorEvent extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start showing the hint. If an entity name is passed as a parameter, the hint is shown only to that entity. */
     ShowHint(value: string, params?: FireParams): void
     /** Stop showing the hint if it hasn't already timed out. */
@@ -8087,6 +8930,10 @@ export interface PointMessage extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8132,6 +8979,10 @@ export interface PointNavWalkable extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Orient Towards */
@@ -8171,6 +9022,10 @@ export interface PointOrient extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Activates / deactivates orientation toward the target */
     SetActive(value: boolean, params?: FireParams): void
     /** Sets the target to orient toward */
@@ -8204,6 +9059,10 @@ export interface PointProximitySensor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8260,6 +9119,10 @@ export interface PointServercommand extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Command to execute. */
     Command(value: string, params?: FireParams): void
 }
@@ -8291,6 +9154,10 @@ export interface PointSoundevent extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8342,6 +9209,10 @@ export interface PointTeleport extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8384,6 +9255,10 @@ export interface PointTemplate extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8424,6 +9299,10 @@ export interface PointValueRemapper extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -8467,6 +9346,10 @@ export interface PointVelocitysensor extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the sensor. */
     Enable(params?: FireParams): void
     /** Disable the sensor. */
@@ -8500,6 +9383,10 @@ export interface PointWorkplane extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** 3D text in the world */
@@ -8529,6 +9416,10 @@ export interface PointWorldtext extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8584,6 +9475,10 @@ export interface PostProcessingVolume extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8634,6 +9529,10 @@ export interface PropDoorRotating extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -8729,6 +9628,10 @@ export interface PropDynamic extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets the entity to use as damage filter. Pass in an empty string to clear the damage filter. */
     SetDamageFilter(value: string, params?: FireParams): void
     /** Turn shadow off. */
@@ -8832,6 +9735,10 @@ export interface PropDynamicOrnament extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets the entity to use as damage filter. Pass in an empty string to clear the damage filter. */
     SetDamageFilter(value: string, params?: FireParams): void
     /** Turn shadow off. */
@@ -8935,6 +9842,10 @@ export interface PropDynamicOverride extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Sets the entity to use as damage filter. Pass in an empty string to clear the damage filter. */
     SetDamageFilter(value: string, params?: FireParams): void
     /** Turn shadow off. */
@@ -9035,6 +9946,10 @@ export interface PropPhysics extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Changes the model skin to the specified number. */
     Skin(value: number, params?: FireParams): void
     /** Used to attempt to fix sorting problems when rendering. True activates, false deactivates */
@@ -9142,6 +10057,10 @@ export interface PropPhysicsMultiplayer extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Changes the model skin to the specified number. */
     Skin(value: number, params?: FireParams): void
     /** Used to attempt to fix sorting problems when rendering. True activates, false deactivates */
@@ -9249,6 +10168,10 @@ export interface PropPhysicsOverride extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Changes the model skin to the specified number. */
     Skin(value: number, params?: FireParams): void
     /** Used to attempt to fix sorting problems when rendering. True activates, false deactivates */
@@ -9342,6 +10265,20 @@ export interface PropRagdoll extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+    SetParentWithOffset(value?: InputValue, params?: FireParams): void
+    SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
+    SetParentAttachment(value: string, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on it's parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. The entity will maintain it's position relative to the parent at the time it is attached. */
+    SetParentAttachmentMaintainOffset(value: string, params?: FireParams): void
+    /** Removes this entity from the the movement hierarchy, leaving it free to move independently. */
+    ClearParent(params?: FireParams): void
+    /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
+    FollowEntity(value: string, params?: FireParams): void
     /** Changes the model skin to the specified number. */
     Skin(value: number, params?: FireParams): void
     /** Turn shadow off. */
@@ -9370,9 +10307,104 @@ export interface PropStatic extends TypedEntity {
     readonly __entityClass?: "prop_static"
 }
 
+/** This entity will display on the radar and map overview. */
+export interface RadarElement extends TypedEntity {
+    readonly __entityClass?: "radar_element"
+}
+
 /** An entity used to control the 3D Skybox. Its origin is used to determine the 3D Skybox's position relative to the map. Place this entity, in the 3D Skybox, at the point where the origin of the map should be. */
 export interface SkyCamera extends TypedEntity {
     readonly __entityClass?: "sky_camera"
+}
+
+/** While the player's view is inside this box, the area around the referenced sky_camera_volume_target is rendered as the 3D Skybox. */
+export interface SkyCameraVolume extends TypedEntity {
+    readonly __entityClass?: "sky_camera_volume"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+    SetParentWithOffset(value?: InputValue, params?: FireParams): void
+    SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
+    SetParentAttachment(value: string, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on it's parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. The entity will maintain it's position relative to the parent at the time it is attached. */
+    SetParentAttachmentMaintainOffset(value: string, params?: FireParams): void
+    /** Removes this entity from the the movement hierarchy, leaving it free to move independently. */
+    ClearParent(params?: FireParams): void
+    /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
+    FollowEntity(value: string, params?: FireParams): void
+    /** Enable this entity. */
+    Enable(params?: FireParams): void
+    /** Disable this entity. */
+    Disable(params?: FireParams): void
+}
+
+/** A landmark whose surroundings are rendered as the 3D Skybox for any sky_camera_volume pointing at it. */
+export interface SkyCameraVolumeTarget extends TypedEntity {
+    readonly __entityClass?: "sky_camera_volume_target"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+    SetParentWithOffset(value?: InputValue, params?: FireParams): void
+    SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
+    SetParentAttachment(value: string, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on it's parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. The entity will maintain it's position relative to the parent at the time it is attached. */
+    SetParentAttachmentMaintainOffset(value: string, params?: FireParams): void
+    /** Removes this entity from the the movement hierarchy, leaving it free to move independently. */
+    ClearParent(params?: FireParams): void
+    /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
+    FollowEntity(value: string, params?: FireParams): void
 }
 
 export interface SkyboxReference extends TypedEntity {
@@ -9401,6 +10433,10 @@ export interface SkyboxReference extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Plays a sound event from a point, passes along the min and max positions of its AABB. The point can be this entity or a specified entity's position. */
@@ -9430,6 +10466,10 @@ export interface SndEventAlignedbox extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9452,6 +10492,39 @@ export interface SndEventAlignedbox extends TypedEntity {
     UnPauseSound(params?: FireParams): void
     /** Stop the sound event */
     StopSound(params?: FireParams): void
+}
+
+/** Lightweight oriented box. List it on a snd_event_oriented_boxes, which emits from the closest point on it. */
+export interface SndEventBoxHelper extends TypedEntity {
+    readonly __entityClass?: "snd_event_box_helper"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 export interface SndEventCone extends TypedEntity {
@@ -9480,6 +10553,10 @@ export interface SndEventCone extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9500,6 +10577,53 @@ export interface SndEventCone extends TypedEntity {
     PauseSound(params?: FireParams): void
     /** UnPause the sound event. */
     UnPauseSound(params?: FireParams): void
+    /** Stop the sound event */
+    StopSound(params?: FireParams): void
+}
+
+/** Plays some number of soundevents (up to max) at the closest points on a collection of oriented box helpers */
+export interface SndEventOrientedBoxes extends TypedEntity {
+    readonly __entityClass?: "snd_event_oriented_boxes"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+    SetParentWithOffset(value?: InputValue, params?: FireParams): void
+    SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
+    SetParentAttachment(value: string, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on it's parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. The entity will maintain it's position relative to the parent at the time it is attached. */
+    SetParentAttachmentMaintainOffset(value: string, params?: FireParams): void
+    /** Removes this entity from the the movement hierarchy, leaving it free to move independently. */
+    ClearParent(params?: FireParams): void
+    /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
+    FollowEntity(value: string, params?: FireParams): void
+    /** Start the sound event */
+    StartSound(params?: FireParams): void
     /** Stop the sound event */
     StopSound(params?: FireParams): void
 }
@@ -9531,6 +10655,10 @@ export interface SndEventOrientedbox extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9582,6 +10710,10 @@ export interface SndEventParam extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9627,6 +10759,10 @@ export interface SndEventPathCorner extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9670,6 +10806,10 @@ export interface SndEventPoint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9721,6 +10861,10 @@ export interface SndEventSphere extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9772,6 +10916,10 @@ export interface SndOpvarSet extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Change the target stack name */
     SetStackName(value: string, params?: FireParams): void
     /** Change the target operator name */
@@ -9817,6 +10965,10 @@ export interface SndOpvarSetAabb extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start the sound event using a snd_event_point and pass its guid output to this. */
     SetSoundEventGUID(value: number, params?: FireParams): void
     /** Change the target stack name */
@@ -9866,6 +11018,10 @@ export interface SndOpvarSetAutoRoom extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start the sound event using a snd_event_point and pass its guid output to this. */
     SetSoundEventGUID(value: number, params?: FireParams): void
     /** Change the target stack name */
@@ -9886,6 +11042,77 @@ export interface SndOpvarSetAutoRoom extends TypedEntity {
     SetDistanceMapMin(value: number, params?: FireParams): void
     /** Set the max distance map value */
     SetDistanceMapMax(value: number, params?: FireParams): void
+}
+
+/** Measures spatial openness via Fibonacci-distributed traces. Sets an opvar based on openness; fewer blocked rays = higher value. Clustering detection amplifies the effect of adjacent open directions. */
+export interface SndOpvarSetDome extends TypedEntity {
+    readonly __entityClass?: "snd_opvar_set_dome"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+    SetParentWithOffset(value?: InputValue, params?: FireParams): void
+    SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
+    SetParentAttachment(value: string, params?: FireParams): void
+    /** Change this entity to attach to a specific attachment point on it's parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. The entity will maintain it's position relative to the parent at the time it is attached. */
+    SetParentAttachmentMaintainOffset(value: string, params?: FireParams): void
+    /** Removes this entity from the the movement hierarchy, leaving it free to move independently. */
+    ClearParent(params?: FireParams): void
+    /** Bone merges this entity to a parent entity. Call again passing nothing to end the bone merge. */
+    FollowEntity(value: string, params?: FireParams): void
+    /** Set the name of the entity to check distance/occlusion from. This check will follow the entity as it moves. */
+    SetSourceEntity(value: string, params?: FireParams): void
+    /** Start the sound event using a snd_event_point and pass its guid output to this. */
+    SetSoundEventGUID(value: number, params?: FireParams): void
+    /** Change the target stack name */
+    SetStackName(value: string, params?: FireParams): void
+    /** Change the target operator name */
+    SetOperatorName(value: string, params?: FireParams): void
+    /** Change the target opvar name */
+    SetOpvarName(value: string, params?: FireParams): void
+    /** Change the target opvar index */
+    SetOpvarIndex(value: number, params?: FireParams): void
+    /** Enable the entity */
+    Enable(params?: FireParams): void
+    /** Disable the entity */
+    Disable(params?: FireParams): void
+    /** Set the on-disable value for the player that causes this input */
+    SetDisabledValue(params?: FireParams): void
+    /** Set the min distance map value */
+    SetDistanceMapMin(value: number, params?: FireParams): void
+    /** Set the max distance map value */
+    SetDistanceMapMax(value: number, params?: FireParams): void
+    /** Set the trace radius. Invalidates cached results and restarts the sweep. */
+    SetSize(value: number, params?: FireParams): void
+    /** Set total ray directions and recompute the direction set */
+    SetTotalDirections(value: number, params?: FireParams): void
+    /** Set rays evaluated per think frame */
+    SetTracesPerFrame(value: number, params?: FireParams): void
 }
 
 export interface SndOpvarSetObb extends TypedEntity {
@@ -9914,6 +11141,10 @@ export interface SndOpvarSetObb extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -9972,6 +11203,10 @@ export interface SndOpvarSetPathCorner extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Start the sound event using a snd_event_point and pass its guid output to this. */
     SetSoundEventGUID(value: number, params?: FireParams): void
     /** Change the target stack name */
@@ -10021,6 +11256,10 @@ export interface SndOpvarSetPoint extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10081,6 +11320,10 @@ export interface SndOpvarSetWindObb extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10130,6 +11373,10 @@ export interface SndSoundAreaObb extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the entity */
     Enable(params?: FireParams): void
     /** Disable the entity */
@@ -10163,6 +11410,10 @@ export interface SndSoundAreaSphere extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable the entity */
     Enable(params?: FireParams): void
     /** Disable the entity */
@@ -10196,6 +11447,10 @@ export interface SndSoundscape extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10241,6 +11496,10 @@ export interface SndSoundscapeProxy extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10280,6 +11539,10 @@ export interface SndSoundscapeTriggerable extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10325,6 +11588,10 @@ export interface SndStackSave extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** Train chase AI */
@@ -10354,6 +11621,10 @@ export interface TanktrainAi extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** An entity that changes the target of a tanktrain_ai entity. */
@@ -10383,6 +11654,10 @@ export interface TanktrainAitarget extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** In-map team select position. */
@@ -10412,6 +11687,43 @@ export interface TeamSelect extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
+}
+
+/** In-map terrorist rush intro. */
+export interface TerroristRushIntro extends TypedEntity {
+    readonly __entityClass?: "terrorist_rush_intro"
+    /** Load and execute a script file */
+    RunScriptFile(value: string, params?: FireParams): void
+    /** Execute a fragment of script code */
+    RunScriptCode(value: string, params?: FireParams): void
+    /** Call a script function */
+    CallScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function from this entity's private script scope. */
+    CallPrivateScriptFunction(value: string, params?: FireParams): void
+    /** Calls a script function in the global script scope. */
+    CallGlobalScriptFunction(value: string, params?: FireParams): void
+    /** Removes this entity and all its children from the world. */
+    KillHierarchy(params?: FireParams): void
+    /** Removes this entity, all its children, and anything constrained to it, from the world. */
+    KillConstrained(params?: FireParams): void
+    /** Adds an entity I/O connection to this entity. Parameter format: outputname>targetname>inputname>parameter>delay>max times to fire (-1 == infinite). Very dangerous, use with care. */
+    AddOutput(value: string, params?: FireParams): void
+    /** Causes this entity's OnUser1 output to be fired. */
+    FireUser1(params?: FireParams): void
+    /** Causes this entity's OnUser2 output to be fired. */
+    FireUser2(params?: FireParams): void
+    /** Causes this entity's OnUser3 output to be fired. */
+    FireUser3(params?: FireParams): void
+    /** Causes this entity's OnUser4 output to be fired. */
+    FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** In-map terrorist team intro variant #1. */
@@ -10441,6 +11753,10 @@ export interface TerroristTeamIntro extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** In-map terrorist team intro variant #2. */
@@ -10470,6 +11786,10 @@ export interface TerroristTeamIntroVariant2 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** In-map terrorist wingman intro. */
@@ -10499,6 +11819,10 @@ export interface TerroristWingmanIntro extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** A debugging tool for testing tracelines. */
@@ -10532,6 +11856,10 @@ export interface TextureBasedAnimatable extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Starts the animation */
     Start(params?: FireParams): void
     /** Stops the animation */
@@ -10569,6 +11897,10 @@ export interface TriggerAutosave extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Enable this entity. */
     Enable(params?: FireParams): void
     /** Disable this entity. */
@@ -10602,6 +11934,10 @@ export interface TriggerBombReset extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10658,6 +11994,10 @@ export interface TriggerGravity extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10703,6 +12043,10 @@ export interface TriggerHostageReset extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10748,6 +12092,10 @@ export interface TriggerHurt extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10795,6 +12143,10 @@ export interface TriggerImpact extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Fire the impact, pushing all entities within the volume. */
     Impact(value: number, params?: FireParams): void
     /** Set the magnitude of the impact. */
@@ -10828,6 +12180,10 @@ export interface TriggerLook extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10873,6 +12229,10 @@ export interface TriggerMultiple extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10920,6 +12280,10 @@ export interface TriggerOnce extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -10965,6 +12329,10 @@ export interface TriggerProximity extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11010,6 +12378,10 @@ export interface TriggerPush extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11059,6 +12431,10 @@ export interface TriggerRemove extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11104,6 +12480,10 @@ export interface TriggerServerragdoll extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** A trigger volume that sets the value of an snd_sos opvar. */
@@ -11133,6 +12513,10 @@ export interface TriggerSndSosOpvar extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11178,6 +12562,10 @@ export interface TriggerSoundscape extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11223,6 +12611,10 @@ export interface TriggerSurvivalPlayarea extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** A trigger volume that teleports entities that touch it. Entities are teleported to the Remote Destination, and have their angles set to that of the Remote Destination's. If a Local Destination Landmark is specified, teleported entities are offset from the target by their initial offset from the landmark, and their angles are left alone. */
@@ -11252,6 +12644,10 @@ export interface TriggerTeleport extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11297,6 +12693,10 @@ export interface TriggerTransition extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
 }
 
 /** A trigger volume that pushes physics objects that touch it. */
@@ -11326,6 +12726,10 @@ export interface TriggerWind extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11373,6 +12777,10 @@ export interface VguiMovieDisplay extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11418,6 +12826,10 @@ export interface VguiSlideshowDisplay extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     SetParentWithOffset(value?: InputValue, params?: FireParams): void
     SetParentMaintainOffset(value?: InputValue, params?: FireParams): void
     /** Change this entity to attach to a specific attachment point on its parent. Entities must be parented before being sent this input. The parameter passed in should be the name of the attachment. */
@@ -11479,6 +12891,10 @@ export interface WaterLodControl extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the distance that water starts transitioning to cheap water. */
     SetCheapWaterStartDistance(value: number, params?: FireParams): void
     /** Set the distance that water finishes transitioning to cheap water. */
@@ -11512,6 +12928,10 @@ export interface WeaponAk47 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11551,6 +12971,10 @@ export interface WeaponAug extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11590,6 +13014,10 @@ export interface WeaponAwp extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11629,6 +13057,10 @@ export interface WeaponBizon extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11668,6 +13100,10 @@ export interface WeaponC4 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11707,6 +13143,10 @@ export interface WeaponCz75a extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11746,6 +13186,10 @@ export interface WeaponDeagle extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11785,6 +13229,10 @@ export interface WeaponDecoy extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11824,6 +13272,10 @@ export interface WeaponElite extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11863,6 +13315,10 @@ export interface WeaponFamas extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11902,6 +13358,10 @@ export interface WeaponFiveseven extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11941,6 +13401,10 @@ export interface WeaponFlashbang extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -11980,6 +13444,10 @@ export interface WeaponG3sg1 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12019,6 +13487,10 @@ export interface WeaponGalilar extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12058,6 +13530,10 @@ export interface WeaponGlock extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12097,6 +13573,10 @@ export interface WeaponHealthshot extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12136,6 +13616,10 @@ export interface WeaponHegrenade extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12175,6 +13659,10 @@ export interface WeaponHkp2000 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12214,6 +13702,10 @@ export interface WeaponIncgrenade extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12253,6 +13745,10 @@ export interface WeaponKnife extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12292,6 +13788,10 @@ export interface WeaponM249 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12331,6 +13831,10 @@ export interface WeaponM4a1 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12370,6 +13874,10 @@ export interface WeaponM4a1Silencer extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12409,6 +13917,10 @@ export interface WeaponMac10 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12448,6 +13960,10 @@ export interface WeaponMag7 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12487,6 +14003,10 @@ export interface WeaponMolotov extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12526,6 +14046,10 @@ export interface WeaponMp5sd extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12565,6 +14089,10 @@ export interface WeaponMp7 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12604,6 +14132,10 @@ export interface WeaponMp9 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12643,6 +14175,10 @@ export interface WeaponNegev extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12682,6 +14218,10 @@ export interface WeaponNova extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12721,6 +14261,10 @@ export interface WeaponP250 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12760,6 +14304,10 @@ export interface WeaponP90 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12799,6 +14347,10 @@ export interface WeaponRevolver extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12838,6 +14390,10 @@ export interface WeaponSawedoff extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12877,6 +14433,10 @@ export interface WeaponScar20 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12916,6 +14476,10 @@ export interface WeaponSg556 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12955,6 +14519,10 @@ export interface WeaponSmokegrenade extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -12994,6 +14562,10 @@ export interface WeaponSsg08 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -13033,6 +14605,10 @@ export interface WeaponTagrenade extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -13072,6 +14648,10 @@ export interface WeaponTaser extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -13111,6 +14691,10 @@ export interface WeaponTec9 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -13150,6 +14734,10 @@ export interface WeaponUmp45 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -13189,6 +14777,10 @@ export interface WeaponUspSilencer extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -13228,6 +14820,10 @@ export interface WeaponXm1014 extends TypedEntity {
     FireUser3(params?: FireParams): void
     /** Causes this entity's OnUser4 output to be fired. */
     FireUser4(params?: FireParams): void
+    /** Enable automatic sleeping on this entity's physics bodies. When enabled, physics bodies go to sleep when at rest. */
+    EnableAutoSleeping(params?: FireParams): void
+    /** Disable automatic sleeping on this entity's physics bodies. Bodies remain awake until explicitly put to sleep. */
+    DisableAutoSleeping(params?: FireParams): void
     /** Set the sprite's alpha (0 - 255). */
     Alpha(value: number, params?: FireParams): void
     /** Set the sprite's color (R G B). */
@@ -13251,11 +14847,12 @@ export interface EntityClassNameMap {
     "cable_static": CableStatic
     "chicken": Chicken
     "commentary_auto": CommentaryAuto
+    "counterterrorist_rush_intro": CounterterroristRushIntro
     "counterterrorist_team_intro": CounterterroristTeamIntro
     "counterterrorist_team_intro_variant2": CounterterroristTeamIntroVariant2
     "counterterrorist_wingman_intro": CounterterroristWingmanIntro
     "cs_minimap_boundary": CsMinimapBoundary
-    "cs_pet_placement": CsPetPlacement
+    "cs_minimap_volume": CsMinimapVolume
     "csm_fov_override": CsmFovOverride
     "custom_hud_layout": CustomHudLayout
     "dz_door": DzDoor
@@ -13286,6 +14883,7 @@ export interface EntityClassNameMap {
     "env_physimpact": EnvPhysimpact
     "env_player_visibility": EnvPlayerVisibility
     "env_shake": EnvShake
+    "env_shake_volume": EnvShakeVolume
     "env_shooter": EnvShooter
     "env_soundscape": EnvSoundscape
     "env_soundscape_proxy": EnvSoundscapeProxy
@@ -13414,9 +15012,9 @@ export interface EntityClassNameMap {
     "math_counter": MathCounter
     "math_remap": MathRemap
     "momentary_rot_button": MomentaryRotButton
-    "move_keyframed": MoveKeyframed
     "move_rope": MoveRope
     "move_track": MoveTrack
+    "observable_element": ObservableElement
     "path_corner": PathCorner
     "path_generic": PathGeneric
     "path_node_cable": PathNodeCable
@@ -13452,6 +15050,7 @@ export interface EntityClassNameMap {
     "point_clientui_world_panel": PointClientuiWorldPanel
     "point_clientui_world_text_panel": PointClientuiWorldTextPanel
     "point_commentary_node": PointCommentaryNode
+    "point_deathcam_bounds": PointDeathcamBounds
     "point_devshot_camera": PointDevshotCamera
     "point_dz_dronegun": PointDzDronegun
     "point_dz_weaponspawn": PointDzWeaponspawn
@@ -13488,10 +15087,15 @@ export interface EntityClassNameMap {
     "prop_physics_override": PropPhysicsOverride
     "prop_ragdoll": PropRagdoll
     "prop_static": PropStatic
+    "radar_element": RadarElement
     "sky_camera": SkyCamera
+    "sky_camera_volume": SkyCameraVolume
+    "sky_camera_volume_target": SkyCameraVolumeTarget
     "skybox_reference": SkyboxReference
     "snd_event_alignedbox": SndEventAlignedbox
+    "snd_event_box_helper": SndEventBoxHelper
     "snd_event_cone": SndEventCone
+    "snd_event_oriented_boxes": SndEventOrientedBoxes
     "snd_event_orientedbox": SndEventOrientedbox
     "snd_event_param": SndEventParam
     "snd_event_path_corner": SndEventPathCorner
@@ -13500,6 +15104,7 @@ export interface EntityClassNameMap {
     "snd_opvar_set": SndOpvarSet
     "snd_opvar_set_aabb": SndOpvarSetAabb
     "snd_opvar_set_auto_room": SndOpvarSetAutoRoom
+    "snd_opvar_set_dome": SndOpvarSetDome
     "snd_opvar_set_obb": SndOpvarSetObb
     "snd_opvar_set_path_corner": SndOpvarSetPathCorner
     "snd_opvar_set_point": SndOpvarSetPoint
@@ -13513,6 +15118,7 @@ export interface EntityClassNameMap {
     "tanktrain_ai": TanktrainAi
     "tanktrain_aitarget": TanktrainAitarget
     "team_select": TeamSelect
+    "terrorist_rush_intro": TerroristRushIntro
     "terrorist_team_intro": TerroristTeamIntro
     "terrorist_team_intro_variant2": TerroristTeamIntroVariant2
     "terrorist_wingman_intro": TerroristWingmanIntro
@@ -13596,11 +15202,12 @@ export interface EntityOutputMap {
     "cable_static": never
     "chicken": never
     "commentary_auto": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnCommentaryNewGame" | "OnCommentaryMidGame"
+    "counterterrorist_rush_intro": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "counterterrorist_team_intro": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "counterterrorist_team_intro_variant2": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "counterterrorist_wingman_intro": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "cs_minimap_boundary": never
-    "cs_pet_placement": never
+    "cs_minimap_volume": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnStartTouch" | "OnStartTouchAll" | "OnEndTouch" | "OnEndTouchAll"
     "csm_fov_override": never
     "custom_hud_layout": never
     "dz_door": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnIgnite" | "OnDestructibleHitGroupDamageLevelChanged" | "OnClose" | "OnOpen" | "OnFullyOpen" | "OnAjarOpen" | "OnFullyClosed" | "OnBlockedClosing" | "OnBlockedOpening" | "OnUnblockedClosing" | "OnUnblockedOpening" | "OnLockedUse"
@@ -13631,6 +15238,7 @@ export interface EntityOutputMap {
     "env_physimpact": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "env_player_visibility": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "env_shake": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
+    "env_shake_volume": never
     "env_shooter": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "env_soundscape": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnPlay"
     "env_soundscape_proxy": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
@@ -13759,9 +15367,9 @@ export interface EntityOutputMap {
     "math_counter": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OutValue" | "OnHitMin" | "OnHitMax" | "OnChangedFromMin" | "OnChangedFromMax" | "OnGetValue"
     "math_remap": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OutValue" | "OnRoseAboveMin" | "OnRoseAboveMax" | "OnFellBelowMin" | "OnFellBelowMax"
     "momentary_rot_button": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "Position" | "OnPressed" | "OnUnpressed" | "OnFullyClosed" | "OnFullyOpen" | "OnReachedPosition"
-    "move_keyframed": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "move_rope": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "move_track": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
+    "observable_element": never
     "path_corner": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnPass"
     "path_generic": never
     "path_node_cable": never
@@ -13797,6 +15405,7 @@ export interface EntityOutputMap {
     "point_clientui_world_panel": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "CustomOutput0" | "CustomOutput1" | "CustomOutput2" | "CustomOutput3" | "CustomOutput4" | "CustomOutput5" | "CustomOutput6" | "CustomOutput7" | "CustomOutput8" | "CustomOutput9"
     "point_clientui_world_text_panel": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "CustomOutput0" | "CustomOutput1" | "CustomOutput2" | "CustomOutput3" | "CustomOutput4" | "CustomOutput5" | "CustomOutput6" | "CustomOutput7" | "CustomOutput8" | "CustomOutput9"
     "point_commentary_node": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnCommentaryStarted" | "OnCommentaryStopped"
+    "point_deathcam_bounds": never
     "point_devshot_camera": never
     "point_dz_dronegun": never
     "point_dz_weaponspawn": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
@@ -13833,10 +15442,15 @@ export interface EntityOutputMap {
     "prop_physics_override": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnIgnite" | "OnDestructibleHitGroupDamageLevelChanged" | "OnStartDeath" | "OnBreak" | "OnHealthChanged" | "OnTakeDamage" | "OnMotionEnabled" | "OnAwakened" | "OnPlayerUse" | "OnOutOfWorld"
     "prop_ragdoll": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnIgnite" | "OnDestructibleHitGroupDamageLevelChanged"
     "prop_static": never
+    "radar_element": never
     "sky_camera": never
+    "sky_camera_volume": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
+    "sky_camera_volume_target": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "skybox_reference": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "snd_event_alignedbox": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "SoundEventGuid" | "OnSoundFinished"
+    "snd_event_box_helper": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "snd_event_cone": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "SoundEventGuid" | "OnSoundFinished"
+    "snd_event_oriented_boxes": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "snd_event_orientedbox": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "SoundEventGuid" | "OnSoundFinished"
     "snd_event_param": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "snd_event_path_corner": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
@@ -13845,6 +15459,7 @@ export interface EntityOutputMap {
     "snd_opvar_set": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "snd_opvar_set_aabb": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnEnter" | "OnExit"
     "snd_opvar_set_auto_room": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnEnter" | "OnExit"
+    "snd_opvar_set_dome": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnEnter" | "OnExit"
     "snd_opvar_set_obb": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnEnter" | "OnExit"
     "snd_opvar_set_path_corner": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnEnter" | "OnExit"
     "snd_opvar_set_point": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnEnter" | "OnExit"
@@ -13858,6 +15473,7 @@ export interface EntityOutputMap {
     "tanktrain_ai": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "tanktrain_aitarget": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "team_select": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
+    "terrorist_rush_intro": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "terrorist_team_intro": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "terrorist_team_intro_variant2": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
     "terrorist_wingman_intro": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled"
@@ -13932,6 +15548,361 @@ export interface EntityOutputMap {
     "weapon_ump45": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnPlayerUse" | "OnPlayerPickup"
     "weapon_usp_silencer": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnPlayerUse" | "OnPlayerPickup"
     "weapon_xm1014": "OnUser1" | "OnUser2" | "OnUser3" | "OnUser4" | "OnKilled" | "OnPlayerUse" | "OnPlayerPickup"
+    "worldspawn": never
+}
+
+export interface EntityInputMap {
+    "ambient_generic": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FadeIn" | "FadeOut" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Pitch" | "PlaySound" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "StopSound" | "ToggleSound" | "Volume"
+    "cable_dynamic": "AddOutput" | "Alpha" | "AlternativeSorting" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Color" | "Disable" | "DisableAutoSleeping" | "DisableCollision" | "DisableShadow" | "Enable" | "EnableAutoSleeping" | "EnableCollision" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetNavIgnore" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "Skin" | "StartGlowing" | "StopGlowing" | "TurnOff" | "TurnOn"
+    "cable_static": never
+    "chicken": never
+    "commentary_auto": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "counterterrorist_rush_intro": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "counterterrorist_team_intro": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "counterterrorist_team_intro_variant2": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "counterterrorist_wingman_intro": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "cs_minimap_boundary": never
+    "cs_minimap_volume": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "csm_fov_override": never
+    "custom_hud_layout": never
+    "dz_door": "AddOutput" | "AlternativeSorting" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Close" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "Open" | "OpenAwayFrom" | "RunScriptCode" | "RunScriptFile" | "SetNoNPCs" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "SetRotationDistance" | "SetSpeed" | "Skin" | "StartGlowing" | "StopGlowing" | "Toggle" | "Unlock"
+    "end_of_match": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "env_blood": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EmitBlood" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_combined_light_probe_volume": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetBrightness" | "SetColor" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_credits": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RollCredits" | "RollOutroCredits" | "RunScriptCode" | "RunScriptFile" | "ShowLogo"
+    "env_cs_place": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "env_cubemap_box": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_cubemap_fog": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "env_decal": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_entity_igniter": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Ignite" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "env_entity_maker": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "ForceSpawn" | "ForceSpawnAtEntityOrigin" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_explosion": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "Explode" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_fade": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "Fade" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "env_fire": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "Extinguish" | "ExtinguishTemporary" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "StartFire"
+    "env_firesensor": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_firesource": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_fog_controller": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Set2DSkyboxFogFactor" | "Set2DSkyboxFogFactorLerpTo" | "SetAngles" | "SetColor" | "SetColorLerpTo" | "SetColorSecondary" | "SetColorSecondaryLerpTo" | "SetEndDist" | "SetEndDistLerpTo" | "SetFarZ" | "SetMaxDensity" | "SetMaxDensityLerpTo" | "SetStartDist" | "SetStartDistLerpTo" | "StartFogTransition" | "TurnOff" | "TurnOn"
+    "env_gradient_fog": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetFarZ" | "SetFogColor" | "SetFogEndDistance" | "SetFogEndHeight" | "SetFogFalloffExponent" | "SetFogMaxOpacity" | "SetFogStartDistance" | "SetFogStartHeight" | "SetFogStrength" | "SetFogVerticalExponent"
+    "env_hudhint": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "HideHudHint" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "ShowHudHint"
+    "env_instructor_hint": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "EndHint" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "ShowHint"
+    "env_light_probe_volume": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_message": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "ShowMessage"
+    "env_particle_glow": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DestroyImmediately" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetControlPoint" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Start" | "Stop" | "StopPlayEndCap" | "setalphascale" | "setcolortint" | "setscale"
+    "env_particlescript": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSequence"
+    "env_physexplosion": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "Explode" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_physimpact": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Impact" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_player_visibility": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetPlayerFogDistanceMultiplier" | "SetPlayerFogMaxDensityMultiplier" | "SetPlayerVisibilityStrength"
+    "env_shake": "AddOutput" | "Amplitude" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Frequency" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "StartShake" | "StopShake"
+    "env_shake_volume": never
+    "env_shooter": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Shoot"
+    "env_soundscape": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "ToggleEnabled"
+    "env_soundscape_proxy": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "env_soundscape_triggerable": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "ToggleEnabled"
+    "env_spark": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SparkOnce" | "StartSpark" | "StopSpark" | "ToggleSpark"
+    "env_tilt": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "StartTilt" | "StopTilt"
+    "env_viewpunch": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "ViewPunch"
+    "env_wind": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "filter_activator_attribute_int": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_activator_class": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_activator_context": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_activator_mass_greater": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_activator_model": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_activator_name": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_activator_team": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_damage_type": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_enemy": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_los": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_modifier": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_multi": "AddFilter" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveFilter" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "filter_proximity": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TestActivator"
+    "flashbang_projectile": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetTimer"
+    "func_bomb_target": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_breakable": "AddHealth" | "AddOutput" | "Alpha" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "DisableDamageForces" | "DisableShadow" | "EnableAutoSleeping" | "EnableDamageForces" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetMass" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_brush": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "Disable" | "DisableAutoSleeping" | "DisableShadow" | "Enable" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetExcluded" | "SetInvert" | "SetNonsolid" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSolid" | "Toggle"
+    "func_button": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "Press" | "PressIn" | "PressOut" | "RunScriptCode" | "RunScriptFile" | "SetDamageFilter" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Unlock"
+    "func_buyzone": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "func_clip_interaction_layer": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_clip_vphysics": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "func_conveyor": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSpeed" | "SetTransitionDuration" | "ToggleDirection"
+    "func_door": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Close" | "Color" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "Open" | "RunScriptCode" | "RunScriptFile" | "SetNoNPCs" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSpeed" | "Toggle" | "Unlock"
+    "func_door_rotating": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Close" | "Color" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "Open" | "RunScriptCode" | "RunScriptFile" | "SetNoNPCs" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSpeed" | "Toggle" | "Unlock"
+    "func_guntarget": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Start" | "Stop" | "Toggle"
+    "func_hostage_rescue": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "func_movelinear": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Close" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Open" | "ResetPosition" | "RunScriptCode" | "RunScriptFile" | "SetMoveDistanceFromEnd" | "SetMoveDistanceFromStart" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetPosition" | "SetSpeed" | "TeleportToTarget"
+    "func_nav_blocker": "AddOutput" | "BlockNav" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "UnblockNav"
+    "func_nav_gen_proj": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_nav_markup": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_physbox": "AddHealth" | "AddOutput" | "Alpha" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "DisableDamageForces" | "DisableMotion" | "DisableShadow" | "EnableAutoSleeping" | "EnableDamageForces" | "EnableMotion" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "ForceDrop" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetMass" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Sleep" | "Wake"
+    "func_physical_button": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "Press" | "PressIn" | "PressOut" | "RunScriptCode" | "RunScriptFile" | "SetDamageFilter" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Unlock"
+    "func_platrot": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "GoDown" | "GoUp" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "func_rot_button": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "Press" | "PressIn" | "PressOut" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Unlock"
+    "func_rotating": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAccelDecel" | "DisableAutoSleeping" | "DisableShadow" | "EnableAccelDecel" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Reverse" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSpeed" | "SetStartPos" | "SnapToStartPos" | "Start" | "StartBackward" | "StartForward" | "Stop" | "StopAtStartPos" | "Toggle"
+    "func_survival_c4_target": never
+    "func_tablet_blocker": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "func_tanktrain": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Resume" | "Reverse" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSpeed" | "SetSpeedDir" | "SetSpeedReal" | "StartBackward" | "StartForward" | "Stop" | "Toggle"
+    "func_timescale": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "Reset" | "RunScriptCode" | "RunScriptFile" | "Start" | "Stop"
+    "func_trackautochange": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Trigger"
+    "func_trackchange": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_tracktrain": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "LockOrientation" | "MoveToPathNode" | "Resume" | "Reverse" | "RunScriptCode" | "RunScriptFile" | "SetMaxSpeed" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSpeed" | "SetSpeedDir" | "SetSpeedReal" | "StartBackward" | "StartForward" | "Stop" | "TeleportToPathNode" | "Toggle" | "UnlockOrientation"
+    "func_traincontrols": "ClearParent" | "FollowEntity" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_useableladder": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "func_water": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "game_end": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "EndGame" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "game_gib_manager": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetMaxPieces"
+    "game_money": "AddMoneyPlayer" | "AddOutput" | "AddTeamMoneyCT" | "AddTeamMoneyTerrorist" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetMoneyAmount" | "SpendMoneyFromPlayer"
+    "game_player_equip": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TriggerForActivatedPlayer" | "TriggerForAllPlayers"
+    "game_ragdoll_manager": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetMaxRagdollCount"
+    "game_text": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "Display" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetText"
+    "game_weapon_manager": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoModifier"
+    "game_zone_player": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "CountPlayersInZone" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "gibshooter": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Shoot"
+    "hammer_updateignorelist": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "hostage_entity": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "info_armsrace_counterterrorist": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabled" | "SetEnabled" | "ToggleEnabled"
+    "info_armsrace_terrorist": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabled" | "SetEnabled" | "ToggleEnabled"
+    "info_constraint_anchor": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "info_cull_triangles": never
+    "info_deathmatch_spawn": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabled" | "SetEnabled" | "ToggleEnabled"
+    "info_enemy_terrorist_spawn": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabled" | "SetEnabled" | "ToggleEnabled"
+    "info_hostage_spawn": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "info_intermission": never
+    "info_map_parameters": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FireWinCondition" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "info_map_region": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "info_null": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "info_offscreen_panorama_texture": "AddCSSClass" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveCSSClass" | "RunScriptCode" | "RunScriptFile"
+    "info_paradrop_denial": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "info_particle_system": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DestroyImmediately" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Freeze" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetControlPoint" | "SetDataControlPointX" | "SetDataControlPointY" | "SetDataControlPointZ" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetTextString" | "Start" | "Stop" | "StopPlayEndCap" | "Thaw"
+    "info_particle_target": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "info_player_counterterrorist": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabled" | "SetEnabled" | "ToggleEnabled"
+    "info_player_start": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Toggle"
+    "info_player_terrorist": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabled" | "SetEnabled" | "ToggleEnabled"
+    "info_spawngroup_landmark": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "info_spawngroup_load_unload": "ActivateSpawnGroup" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "StartSpawnGroupLoad" | "StartSpawnGroupUnload"
+    "info_target": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "info_target_instructor_hint": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "info_target_server_only": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "info_teleport_destination": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "info_visibility_box": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "item_defuser": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "keyframe_rope": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetForce" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetScrollSpeed"
+    "keyframe_track": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "light_barn": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetBounceScale" | "SetBrightness" | "SetBrightnessScale" | "SetColor" | "SetColorTemperature" | "SetFogScale" | "SetFogStrength" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetStyle" | "Toggle"
+    "light_environment": "AddOutput" | "ClearParent" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillHierarchy" | "SetAppearance" | "SetCustomAppearance" | "SetLightBrightness" | "SetLightColor" | "SetLightEnabled" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "Toggle" | "TurnOff" | "TurnOn"
+    "light_omni2": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetBounceScale" | "SetBrightness" | "SetBrightnessScale" | "SetColor" | "SetColorTemperature" | "SetFogScale" | "SetFogStrength" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetStyle" | "Toggle"
+    "light_rect": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetBounceScale" | "SetBrightness" | "SetBrightnessScale" | "SetColor" | "SetColorTemperature" | "SetFogScale" | "SetFogStrength" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetStyle" | "Toggle"
+    "logic_active_autosave": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_activityevent": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireEvent" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetSourceEntity"
+    "logic_auto": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_autosave": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Save" | "SaveDangerous" | "SetMinHitpointsThreshold"
+    "logic_branch": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetValue" | "SetValueTest" | "Test" | "Toggle" | "ToggleTest"
+    "logic_branch_listener": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Test"
+    "logic_case": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "InValue" | "Kill" | "KillConstrained" | "KillHierarchy" | "PickRandom" | "PickRandomShuffle" | "ResetShuffle" | "RunScriptCode" | "RunScriptFile"
+    "logic_collision_pair": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "DisableCollisions" | "DisableCollisionsWith" | "EnableAutoSleeping" | "EnableCollisions" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_compare": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Compare" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetCompareValue" | "SetValue" | "SetValueCompare"
+    "logic_eventlistener": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_gamestate_report": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_lineto": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_measure_movement": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetMeasureReference" | "SetMeasureTarget" | "SetTargetReference" | "SetTargetScale" | "Target"
+    "logic_multicompare": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "CompareValues" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "InputValue" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_navigation": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Toggle" | "TurnOff" | "TurnOn"
+    "logic_npc_counter_aabb": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetSourceEntity"
+    "logic_npc_counter_obb": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetSourceEntity"
+    "logic_npc_counter_radius": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetSourceEntity"
+    "logic_playerproxy": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "DisableCappedPhysicsDamage" | "EnableAutoSleeping" | "EnableCappedPhysicsDamage" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "LowerWeapon" | "RequestAmmoState" | "RequestPlayerHealth" | "RunScriptCode" | "RunScriptFile" | "SetDamageFilter" | "SetFlashlightNormalDrain" | "SetFlashlightSlowDrain" | "SetLocatorTargetEntity" | "SetPlayerHealth"
+    "logic_relay": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "CancelPending" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Toggle" | "Trigger"
+    "logic_script": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "logic_timer": "AddOutput" | "AddToTimer" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireTimer" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "LowerRandomBound" | "PauseTimer" | "RefireTime" | "ResetTimer" | "RunScriptCode" | "RunScriptFile" | "SubtractFromTimer" | "Toggle" | "UnpauseTimer" | "UpperRandomBound"
+    "map_preview_camera_path": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "map_preview_camera_path_node": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "markup_group": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "markup_volume": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "markup_volume_tagged": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "markup_volume_with_ref": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "math_colorblend": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "InValue" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "math_counter": "Add" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Divide" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "GetValue" | "Kill" | "KillConstrained" | "KillHierarchy" | "Multiply" | "RunScriptCode" | "RunScriptFile" | "SetHitMax" | "SetHitMin" | "SetValue" | "SetValueNoFire" | "Subtract"
+    "math_remap": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "InValue" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "momentary_rot_button": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetPosition" | "SetPositionImmediately" | "Unlock"
+    "move_rope": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetForce" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetScrollSpeed"
+    "move_track": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "observable_element": never
+    "path_corner": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetNextPathCorner" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "path_generic": never
+    "path_node_cable": never
+    "path_node_generic": never
+    "path_node_particle_rope": never
+    "path_particle_rope_clientside": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "path_simple": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "path_track": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAlternatePath" | "DisableAutoSleeping" | "DisablePath" | "EnableAlternatePath" | "EnableAutoSleeping" | "EnablePath" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "ToggleAlternatePath" | "TogglePath"
+    "phys_ballsocket": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TurnOff" | "TurnOn"
+    "phys_constraint": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TurnOff" | "TurnOn"
+    "phys_genericconstraint": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAngularDampingRatioX" | "SetAngularDampingRatioY" | "SetAngularDampingRatioZ" | "SetAngularFrequencyX" | "SetAngularFrequencyY" | "SetAngularFrequencyZ" | "SetAngularMotionLockedX" | "SetAngularMotionLockedY" | "SetAngularMotionLockedZ" | "SetLinearDampingRatioX" | "SetLinearDampingRatioY" | "SetLinearDampingRatioZ" | "SetLinearFrequencyX" | "SetLinearFrequencyY" | "SetLinearFrequencyZ" | "SetLinearMotionLockedX" | "SetLinearMotionLockedY" | "SetLinearMotionLockedZ" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "TurnOff" | "TurnOn"
+    "phys_hinge": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAngularVelocity" | "SetHingeFriction" | "SetMaxLimit" | "SetMinLimit" | "SetMotorTargetAngle" | "SetMotorTargetVelocity" | "TurnMotorOff" | "TurnOff" | "TurnOn"
+    "phys_hinge_local": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAngularVelocity" | "SetHingeFriction" | "SetMaxLimit" | "SetMinLimit" | "SetMotorTargetAngle" | "SetMotorTargetVelocity" | "TurnMotorOff" | "TurnOff" | "TurnOn"
+    "phys_keepupright": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TurnOff" | "TurnOn"
+    "phys_lengthconstraint": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TurnOff" | "TurnOn"
+    "phys_magnet": "AddOutput" | "AlternativeSorting" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "Skin" | "TurnOff" | "TurnOn"
+    "phys_motor": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetFriction" | "SetSpeed" | "SetSpinDownTime" | "SetSpinUpTime" | "SetSystemInertiaScale" | "TurnOff" | "TurnOn"
+    "phys_pulleyconstraint": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TurnOff" | "TurnOn"
+    "phys_ragdollconstraint": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "TurnOff" | "TurnOn"
+    "phys_ragdollmagnet": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "phys_slideconstraint": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetOffset" | "SetSlideFriction" | "SetVelocity" | "TurnOff" | "TurnOn"
+    "phys_splineconstraint": "AddOutput" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "DisableLimit" | "EnableAutoSleeping" | "EnableLimit" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetSplineEntity" | "SetTransitionTime" | "TurnOff" | "TurnOn"
+    "phys_spring": "AddOutput" | "AddRestLength" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveRestLength" | "RunScriptCode" | "RunScriptFile" | "SetDampingRatio" | "SetFrequency" | "SetRestLength"
+    "phys_thruster": "Activate" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Deactivate" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Scale"
+    "phys_torque": "Activate" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Deactivate" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Scale"
+    "point_anglesensor": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Test" | "Toggle"
+    "point_angularvelocitysensor": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Test" | "TestWithInterval"
+    "point_broadcastclientcommand": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Command" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_camera": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ChangeFOV" | "ClearParent" | "DisableAutoSleeping" | "DisableDOF" | "EnableAutoSleeping" | "EnableDOF" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDOFFarBlurry" | "SetDOFFarCrisp" | "SetDOFNearBlurry" | "SetDOFNearCrisp" | "SetDOFTiltToGround" | "SetOff" | "SetOn" | "SetOnAndTurnOthersOff" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "point_camera_vertical_fov": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "point_clientcommand": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Command" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_clientui_dialog": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_clientui_world_panel": "AcceptUserInput" | "AddCSSClass" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "IgnoreUserInput" | "Kill" | "KillConstrained" | "KillHierarchy" | "LocalPlayerAddCSSClass" | "LocalPlayerRemoveCSSClass" | "RemoveCSSClass" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "point_clientui_world_text_panel": "AcceptUserInput" | "AddCSSClass" | "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "IgnoreUserInput" | "Kill" | "KillConstrained" | "KillHierarchy" | "LocalPlayerAddCSSClass" | "LocalPlayerRemoveCSSClass" | "RemoveCSSClass" | "RunScriptCode" | "RunScriptFile" | "SetIntMessage" | "SetMessage" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "point_commentary_node": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetNewOrigin" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "StartCommentary" | "StartUnstoppableCommentary"
+    "point_deathcam_bounds": never
+    "point_devshot_camera": never
+    "point_dz_dronegun": never
+    "point_dz_weaponspawn": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_dz_weaponspawn_group": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_enable_motion_fixup": "ClearParent" | "FollowEntity" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "point_entity_finder": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FindEntity" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_gamestats_counter": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Increment" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetName"
+    "point_hurt": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Hurt" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Toggle" | "TurnOff" | "TurnOn"
+    "point_instructor_event": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "EndHint" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetTargetPlayerToActivator" | "ShowHint"
+    "point_message": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetMessage" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "point_nav_walkable": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_orient": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetActive" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetTarget"
+    "point_proximity_sensor": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "point_scale_reference_human": never
+    "point_script": "RunScriptInput"
+    "point_servercommand": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Command" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_soundevent": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "PauseSound" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventName" | "SetSourceEntity" | "StartSound" | "StopSound" | "UnPauseSound"
+    "point_teleport": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Teleport" | "TeleportEntity" | "TeleportEntityToCurrentPos" | "TeleportToCurrentPos"
+    "point_template": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DeleteCreatedSpawnGroups" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "ForceSpawn" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "point_value_remapper": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisengageistance" | "SetEngageDistance" | "SetMomentumModifier" | "SetMomentumType" | "SetSnapValue"
+    "point_velocitysensor": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_workplane": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "point_worldtext": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Color" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetIntMessage" | "SetMessage" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetTextColor" | "Toggle"
+    "post_processing_volume": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "prop_counter": never
+    "prop_door_rotating": "AddOutput" | "AlternativeSorting" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Close" | "DisableAutoSleeping" | "DisableShadow" | "EnableAutoSleeping" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "Lock" | "Open" | "OpenAwayFrom" | "RunScriptCode" | "RunScriptFile" | "SetBreakable" | "SetNoNPCs" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "SetRotationDistance" | "SetSpeed" | "SetUnbreakable" | "Skin" | "StartGlowing" | "StopGlowing" | "Toggle" | "Unlock"
+    "prop_dynamic": "AddHealth" | "AddOutput" | "Alpha" | "AlternativeSorting" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Color" | "Disable" | "DisableAutoSleeping" | "DisableCollision" | "DisableShadow" | "Enable" | "EnableAutoSleeping" | "EnableCollision" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetAnimationLooping" | "SetAnimationNoResetLooping" | "SetAnimationNoResetNotLooping" | "SetAnimationNotLooping" | "SetBodyGroup" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetIdleAnimationLooping" | "SetIdleAnimationNotLooping" | "SetMass" | "SetNavIgnore" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetPlaybackRate" | "SetRenderAttribute" | "Skin" | "StartGlowing" | "StopGlowing" | "TurnOff" | "TurnOn"
+    "prop_dynamic_ornament": "AddHealth" | "AddOutput" | "Alpha" | "AlternativeSorting" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Color" | "Detach" | "DisableAutoSleeping" | "DisableCollision" | "DisableShadow" | "EnableAutoSleeping" | "EnableCollision" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetAnimationLooping" | "SetAnimationNoResetLooping" | "SetAnimationNoResetNotLooping" | "SetAnimationNotLooping" | "SetAttached" | "SetBodyGroup" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetIdleAnimationLooping" | "SetIdleAnimationNotLooping" | "SetMass" | "SetNavIgnore" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetPlaybackRate" | "SetRenderAttribute" | "Skin" | "StartGlowing" | "StopGlowing" | "TurnOff" | "TurnOn"
+    "prop_dynamic_override": "AddHealth" | "AddOutput" | "Alpha" | "AlternativeSorting" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Color" | "DisableAutoSleeping" | "DisableCollision" | "DisableShadow" | "EnableAutoSleeping" | "EnableCollision" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetAnimationLooping" | "SetAnimationNoResetLooping" | "SetAnimationNoResetNotLooping" | "SetAnimationNotLooping" | "SetBodyGroup" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetIdleAnimationLooping" | "SetIdleAnimationNotLooping" | "SetMass" | "SetNavIgnore" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetPlaybackRate" | "SetRenderAttribute" | "Skin" | "StartGlowing" | "StopGlowing" | "TurnOff" | "TurnOn"
+    "prop_exploding_barrel": never
+    "prop_magic_carpet": never
+    "prop_physics": "AddAttribute" | "AddHealth" | "AddOutput" | "Alpha" | "AlternativeSorting" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Color" | "DisableAutoSleeping" | "DisableDamageForces" | "DisableGravity" | "DisableMotion" | "DisableShadow" | "EnableAutoSleeping" | "EnableDamageForces" | "EnableGravity" | "EnableMotion" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Ignite" | "IgniteHitboxFireScale" | "IgniteLifetime" | "IgniteNumHitboxFires" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveAttribute" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetAutoConvertBackFromDebris" | "SetBodyGroup" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetMass" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "Skin" | "Sleep" | "StartGlowing" | "StopGlowing" | "Wake" | "physdamagescale"
+    "prop_physics_multiplayer": "AddAttribute" | "AddHealth" | "AddOutput" | "Alpha" | "AlternativeSorting" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Color" | "DisableAutoSleeping" | "DisableDamageForces" | "DisableGravity" | "DisableMotion" | "DisableShadow" | "EnableAutoSleeping" | "EnableDamageForces" | "EnableGravity" | "EnableMotion" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Ignite" | "IgniteHitboxFireScale" | "IgniteLifetime" | "IgniteNumHitboxFires" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveAttribute" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetAutoConvertBackFromDebris" | "SetBodyGroup" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetMass" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "Skin" | "Sleep" | "StartGlowing" | "StopGlowing" | "Wake" | "physdamagescale"
+    "prop_physics_override": "AddAttribute" | "AddHealth" | "AddOutput" | "AlternativeSorting" | "Break" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "DisableAutoSleeping" | "DisableDamageForces" | "DisableGravity" | "DisableMotion" | "DisableShadow" | "EnableAutoSleeping" | "EnableDamageForces" | "EnableGravity" | "EnableMotion" | "EnableShadow" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Ignite" | "IgniteHitboxFireScale" | "IgniteLifetime" | "IgniteNumHitboxFires" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveAttribute" | "RemoveHealth" | "RunScriptCode" | "RunScriptFile" | "SetAutoConvertBackFromDebris" | "SetBodyGroup" | "SetDamageFilter" | "SetEnableBreaking" | "SetEnableCollisions" | "SetHealth" | "SetMass" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "Skin" | "Sleep" | "StartGlowing" | "StopGlowing" | "Wake" | "physdamagescale"
+    "prop_ragdoll": "AddOutput" | "AlternativeSorting" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "ClearRenderAttribute" | "Disable" | "DisableAutoSleeping" | "DisableMotion" | "DisableShadow" | "Enable" | "EnableAutoSleeping" | "EnableMotion" | "EnableShadow" | "FadeAndRemove" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetRenderAttribute" | "Skin"
+    "prop_static": never
+    "radar_element": never
+    "sky_camera": never
+    "sky_camera_volume": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "sky_camera_volume_target": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "skybox_reference": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "snd_event_alignedbox": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "PauseSound" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventName" | "SetSourceEntity" | "StartSound" | "StopSound" | "UnPauseSound"
+    "snd_event_box_helper": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "snd_event_cone": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "PauseSound" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventName" | "SetSourceEntity" | "StartSound" | "StopSound" | "UnPauseSound"
+    "snd_event_oriented_boxes": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "StartSound" | "StopSound"
+    "snd_event_orientedbox": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "PauseSound" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventName" | "SetSourceEntity" | "StartSound" | "StopSound" | "UnPauseSound"
+    "snd_event_param": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetFloatValue" | "SetParamName" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventGUID"
+    "snd_event_path_corner": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "StartSound" | "StopSound"
+    "snd_event_point": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "PauseSound" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventName" | "SetSourceEntity" | "StartSound" | "StopSound" | "UnPauseSound"
+    "snd_event_sphere": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "PauseSound" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventName" | "SetSourceEntity" | "StartSound" | "StopSound" | "UnPauseSound"
+    "snd_opvar_set": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ChangeOpvarValue" | "ChangeOpvarValueAndSet" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetOperatorName" | "SetOpvar" | "SetOpvarIndex" | "SetOpvarName" | "SetSoundEventGUID" | "SetStackName"
+    "snd_opvar_set_aabb": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabledValue" | "SetDistanceMapMax" | "SetDistanceMapMin" | "SetOperatorName" | "SetOpvarIndex" | "SetOpvarName" | "SetSoundEventGUID" | "SetStackName"
+    "snd_opvar_set_auto_room": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabledValue" | "SetDistanceMapMax" | "SetDistanceMapMin" | "SetOperatorName" | "SetOpvarIndex" | "SetOpvarName" | "SetSoundEventGUID" | "SetStackName"
+    "snd_opvar_set_dome": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabledValue" | "SetDistanceMapMax" | "SetDistanceMapMin" | "SetOperatorName" | "SetOpvarIndex" | "SetOpvarName" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSize" | "SetSoundEventGUID" | "SetSourceEntity" | "SetStackName" | "SetTotalDirections" | "SetTracesPerFrame"
+    "snd_opvar_set_obb": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabledValue" | "SetDistanceMapMax" | "SetDistanceMapMin" | "SetOperatorName" | "SetOpvarIndex" | "SetOpvarName" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventGUID" | "SetStackName"
+    "snd_opvar_set_path_corner": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabledValue" | "SetDistanceMapMax" | "SetDistanceMapMin" | "SetOperatorName" | "SetOpvarIndex" | "SetOpvarName" | "SetSoundEventGUID" | "SetStackName"
+    "snd_opvar_set_point": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisabledValue" | "SetDistanceMapMax" | "SetDistanceMapMin" | "SetOperatorName" | "SetOpvarIndex" | "SetOpvarName" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventGUID" | "SetSourceEntity" | "SetStackName"
+    "snd_opvar_set_wind_obb": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetOperatorName" | "SetOpvarIndex" | "SetOpvarName" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSoundEventGUID" | "SetStackName"
+    "snd_sound_area_obb": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "snd_sound_area_sphere": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "snd_soundscape": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "ToggleEnabled"
+    "snd_soundscape_proxy": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "snd_soundscape_triggerable": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "ToggleEnabled"
+    "snd_stack_save": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "tanktrain_ai": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "tanktrain_aitarget": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "team_select": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "terrorist_rush_intro": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "terrorist_team_intro": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "terrorist_team_intro_variant2": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "terrorist_wingman_intro": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "test_traceline": never
+    "texture_based_animatable": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "Start" | "Stop"
+    "trigger_autosave": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "trigger_bomb_reset": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_changelevel": "ChangeLevel" | "Disable" | "Enable"
+    "trigger_gravity": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_hostage_reset": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_hurt": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDamage" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_impact": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Impact" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetMagnitude"
+    "trigger_look": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_multiple": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle" | "TouchTest"
+    "trigger_once": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_proximity": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_push": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetPushDirection" | "SetPushSpeed" | "Toggle"
+    "trigger_remove": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_serverragdoll": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "trigger_snd_sos_opvar": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_soundscape": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_survival_playarea": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "trigger_teleport": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "Toggle"
+    "trigger_transition": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile"
+    "trigger_wind": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset" | "SetSpeed" | "Toggle"
+    "vgui_movie_display": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetDisplayText" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "vgui_slideshow_display": "AddOutput" | "AddSlides" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "ClearParent" | "Disable" | "DisableAutoSleeping" | "Enable" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "FollowEntity" | "Kill" | "KillConstrained" | "KillHierarchy" | "RemoveAllSlides" | "RunScriptCode" | "RunScriptFile" | "SetCycleType" | "SetDisplayText" | "SetMaxSlideTime" | "SetMinSlideTime" | "SetNoListRepeat" | "SetParent" | "SetParentAttachment" | "SetParentAttachmentMaintainOffset" | "SetParentMaintainOffset" | "SetParentWithOffset"
+    "visibility_hint": never
+    "water_lod_control": "AddOutput" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetCheapWaterEndDistance" | "SetCheapWaterStartDistance"
+    "weapon_ak47": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_aug": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_awp": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_bizon": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_c4": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_cz75a": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_deagle": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_decoy": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_elite": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_famas": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_fiveseven": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_flashbang": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_g3sg1": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_galilar": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_glock": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_healthshot": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_hegrenade": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_hkp2000": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_incgrenade": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_knife": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_m249": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_m4a1": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_m4a1_silencer": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_mac10": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_mag7": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_molotov": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_mp5sd": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_mp7": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_mp9": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_negev": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_nova": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_p250": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_p90": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_revolver": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_sawedoff": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_scar20": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_sg556": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_smokegrenade": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_ssg08": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_tagrenade": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_taser": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_tec9": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_ump45": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_usp_silencer": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
+    "weapon_xm1014": "AddOutput" | "Alpha" | "CallGlobalScriptFunction" | "CallPrivateScriptFunction" | "CallScriptFunction" | "Color" | "DisableAutoSleeping" | "EnableAutoSleeping" | "FireUser1" | "FireUser2" | "FireUser3" | "FireUser4" | "Kill" | "KillConstrained" | "KillHierarchy" | "RunScriptCode" | "RunScriptFile" | "SetAmmoAmount" | "SetReserveAmmoAmount" | "ToggleCanBePickedUp"
     "worldspawn": never
 }
 
