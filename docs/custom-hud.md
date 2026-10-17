@@ -166,13 +166,12 @@ Instance.OnCustomHudClicked(({ player, layout, buttonId }) => {
 })
 ```
 
-The `layout` handed to the callback is the native entity, so you can compare it by identity against
-`Instance.FindEntityByName("...").raw`, or wrap it to get the framework's helpers:
+The `layout` handed to the callback is the same typed wrapper `FindEntityByName` returns for it, so
+you can compare the two by identity and call the layout methods straight away:
 
 ```ts
 Instance.OnCustomHudClicked(event => {
-    const clicked = Instance.Wrap(event.layout)          // typed wrapper, keeps SetHasClass etc.
-    clicked.SetInputCaptureEnabled(event.player.GetPlayerSlot(), false)
+    if (event.layout === layout) event.layout.SetInputCaptureEnabled(event.player.GetPlayerSlot(), false)
 })
 ```
 

@@ -1,6 +1,6 @@
 {
     "name": "cs_script-extended",
-    "version": "0.1.1",
+    "version": "0.1.8",
     "description": "A batteries-included TypeScript framework for cs_script in Counter-Strike 2 mapping. Typed entities from the FGD, typed entity names from your vmaps, and a zero-config build.",
     "type": "module",
     "license": "MIT",

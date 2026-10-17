@@ -4,13 +4,14 @@ import type {
     CSPlantedC4,
     CSPlayerController,
     CSPlayerPawn,
+    CustomPlayerCamera,
     Entity,
     CustomHudLayout as NativeCustomHudLayout,
     PointTemplate
 } from "cs_script/point_script"
 import type { EntityClassNameMap, EntityOutputMap } from "../generated/entities.js"
 import type { MapRegistry } from "./index.js"
-import type { AnyEntity, TypedEntity } from "./typed-entity.js"
+import type { AnyEntity, TypedEntity, Wrapped, WrappedMembers } from "./typed-entity.js"
 
 type RegistryEntities = MapRegistry extends { entities: infer E } ? E : Record<never, never>
 type RegistryTemplates = MapRegistry extends { templates: infer T } ? T : Record<never, never>
@@ -26,11 +27,19 @@ export type TemplateName = keyof RegistryTemplates & string
 export type TemplateNameArg = TemplateName | (string & {})
 
 /**
+ * The follow configuration a `CustomPlayerCamera` takes in `FOLLOW_POSITION` mode.
+ *
+ * Valve does not export this interface from the native module, so it is derived from the method
+ * that accepts it. Any `Vec3` works for the offsets.
+ */
+export type CameraFollowConfig = Parameters<CustomPlayerCamera["SetFollowConfig"]>[0]
+
+/**
  * Classnames that cs_script backs with a specialised native class.
  *
  * Wrapped entities of these classes expose that class's methods on top of their FGD inputs,
  * so `FindEntityByClass("custom_hud_layout")` has `SetHasClass`, `FindEntitiesByClass("player")`
- * has `GetCamera`, and so on. Only the classnames listed here get the extra methods - anything
+ * has `GetCustomCamera`, and so on. Only the classnames listed here get the extra methods - anything
  * else still forwards unknown calls to the native entity at runtime, just untyped.
  */
 export interface NativeClassForClassName {
@@ -47,18 +56,41 @@ export interface NativeClassForClassName {
     decoy_projectile: CSGrenadeProjectileBase
 }
 
-/** The native-class methods a wrapped entity of the given classname gains (TypedEntity's own members win). */
-type NativeMethodsForClass<C> = [C] extends [keyof NativeClassForClassName] ? Omit<NativeClassForClassName[C], keyof TypedEntity> : Record<never, never>
+/** The native-class methods a wrapped entity of the given classname gains, with converted results (TypedEntity's own members win). */
+type NativeMethodsForClass<C> = [C] extends [keyof NativeClassForClassName] ? WrappedMembers<NativeClassForClassName[C]> : Record<never, never>
 
-/** The typed wrapper interface for a given entity classname (falls back to AnyEntity). */
-export type WrappedEntityForClass<C> = ([C] extends [keyof EntityClassNameMap] ? EntityClassNameMap[C] : AnyEntity) & NativeMethodsForClass<C>
+/**
+ * The typed wrapper interface for a given entity classname.
+ *
+ * FGD classes get their generated interface (plus the native class's methods where one backs
+ * them). Runtime-only classes such as `player` resolve to the named wrapper for their native
+ * class (`PlayerPawn`). Anything else falls back to `AnyEntity`.
+ */
+export type WrappedEntityForClass<C> = [C] extends [keyof EntityClassNameMap]
+    ? EntityClassNameMap[C] & NativeMethodsForClass<C>
+    : [C] extends [keyof NativeClassForClassName]
+      ? Wrapped<NativeClassForClassName[C]>
+      : AnyEntity
 
 /** The typed wrapper for a given entity target name, based on what the vmap says its classname is. */
 export type WrappedEntityForName<N> = N extends keyof RegistryEntities ? WrappedEntityForClass<RegistryEntities[N]> : AnyEntity
 
-/** The result of Instance.ForceSpawnTemplate: each child entity by name, plus every spawned entity. */
+/**
+ * The typed wrapper(s) for one template child, based on the generated map types.
+ *
+ * A child name shared by several entities in the map is emitted as a tuple with one classname
+ * per entity (`["prop_dynamic", "prop_dynamic"]`), and spawning it hands back a tuple of exactly
+ * that many wrappers. The tuple is still assignable to a plain `PropDynamic[]`.
+ */
+export type SpawnedTemplateChild<C> = C extends readonly string[] ? { [I in keyof C]: WrappedEntityForClass<C[I]> } : WrappedEntityForClass<C>
+
+/**
+ * The result of Instance.ForceSpawnTemplate: each child entity by name, plus every spawned entity.
+ *
+ * A name several entities share (six planks all called "plank", say) comes back as a tuple of six.
+ */
 export type SpawnedTemplate<T> = (T extends keyof RegistryTemplates
-    ? { [K in keyof RegistryTemplates[T]]: WrappedEntityForClass<RegistryTemplates[T][K]> }
+    ? { [K in keyof RegistryTemplates[T]]: SpawnedTemplateChild<RegistryTemplates[T][K]> }
     : Record<never, never>) & { allEntities: Entity[] }
 
 /** Valid output names for a typed entity (any string for plain/unknown entities). */

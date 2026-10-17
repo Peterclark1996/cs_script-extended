@@ -5,6 +5,17 @@ const quote = (text: string): string => JSON.stringify(text)
 const classnamesToType = (classnames: Set<string>): string => (classnames.size === 0 ? "string" : [...classnames].sort().map(quote).join(" | "))
 
 /**
+ * The type of one template child. A name shared by several entities in the map spawns several
+ * entities at once, so it is emitted as a tuple with one classname per entity - that is what
+ * makes `ForceSpawnTemplate` hand back a tuple of exactly that many wrappers for it.
+ */
+const templateChildType = (classnames: Set<string>, count: number): string => {
+    const single = classnamesToType(classnames)
+    if (count <= 1) return single
+    return `[${Array.from({ length: count }, () => single).join(", ")}]`
+}
+
+/**
  * Emit the declaration file that plugs the analyzed map data into the
  * cs_script-extended type system via declaration merging.
  */
@@ -28,7 +39,7 @@ export const emitMapTypes = (analysis: MapAnalysis): string => {
     for (const [templateName, children] of [...analysis.templates.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
         lines.push(`            ${quote(templateName)}: {`)
         for (const [childName, classnames] of [...children.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-            lines.push(`                ${quote(childName)}: ${classnamesToType(classnames)}`)
+            lines.push(`                ${quote(childName)}: ${templateChildType(classnames, analysis.entityCounts.get(childName) ?? 1)}`)
         }
         lines.push("            }")
     }

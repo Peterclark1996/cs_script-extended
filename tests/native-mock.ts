@@ -13,12 +13,17 @@ export interface FireRecord {
 
 export const fired: FireRecord[] = []
 
-export class FakeEntity {
+/** Stands in for the native `Entity` class, so `instanceof Entity` works on fakes once the module is mocked. */
+export class StubEntity {}
+
+export class FakeEntity extends StubEntity {
     private moveType = 1
     constructor(
         private readonly name: string,
         private readonly classname: string = "info_target"
-    ) {}
+    ) {
+        super()
+    }
     IsValid() {
         return true
     }
@@ -76,6 +81,30 @@ export class FakePointTemplate extends FakeEntity {
     }
 }
 
+/** A pawn-shaped fake: the entity-returning, vector-returning and entity-taking natives the wrapper must convert. */
+export class FakePlayerPawn extends FakeEntity {
+    readonly camera = new FakeEntity("camera", "custom_player_camera")
+    readonly weapons = [new FakeEntity("ak", "weapon_ak47"), new FakeEntity("knife", "weapon_knife")]
+    GetCustomCamera() {
+        return this.camera
+    }
+    GetWeapons() {
+        return this.weapons
+    }
+    GetEyeAngles() {
+        return { pitch: 1, yaw: 2, roll: 3 }
+    }
+    GetEyePosition() {
+        return { x: 7, y: 8, z: 9 }
+    }
+    GetPlayerSlot() {
+        return 3
+    }
+    DropWeapon(target: unknown) {
+        fired.push({ input: "__dropWeapon", target: this, value: target })
+    }
+}
+
 export class FakeCustomHudLayout extends FakeEntity {
     SetHasClass(panelId: string, className: string, hasClass?: boolean) {
         fired.push({ input: "__setHasClass", target: this, value: [panelId, className, hasClass] })
@@ -86,6 +115,9 @@ export class FakeCustomHudLayout extends FakeEntity {
 }
 
 export const entities: FakeEntity[] = []
+export const controllers: FakeEntity[] = []
+/** What the fake traces report as hit; reset between tests. */
+export const traceState: { hitEntity: FakeEntity | undefined } = { hitEntity: undefined }
 
 /** Callbacks registered through the fake `On...` event hooks, so tests can fire them. */
 export const eventHandlers: Record<string, ((event: never) => void)[]> = {}
@@ -113,14 +145,17 @@ export const fakeNative = {
     EntFireAtName: (config: FireRecord) => {
         fired.push(config)
     },
-    ConnectOutput: (target: unknown, output: string, _callback: unknown) => {
+    ConnectOutput: (target: unknown, output: string, callback: (event: never) => void) => {
         fired.push({ input: `__connect:${output}`, target })
+        registerHandler(`output:${output}`, callback)
         return 42
     },
     FindEntityByName: (name: string) => entities.find(entity => entity.GetEntityName() === name),
     FindEntitiesByName: (name: string) => entities.filter(entity => entity.GetEntityName() === name),
     FindEntityByClass: (classname: string) => entities.find(entity => entity.GetClassName() === classname),
     FindEntitiesByClass: (classname: string) => entities.filter(entity => entity.GetClassName() === classname),
+    GetPlayerController: (slot: number) => controllers[slot],
+    GetAllPlayerControllers: () => controllers,
     IsDedicatedServer: () => true,
     TracePlayer: (trace: { start: unknown; end?: unknown; player: unknown; isDucked?: boolean }) => {
         fired.push({ input: "__tracePlayer", target: trace.player, value: trace.isDucked })
@@ -130,7 +165,7 @@ export const fakeNative = {
             didHit: true,
             startedInSolid: false,
             normal: { x: 0, y: 0, z: 1 },
-            hitEntity: undefined
+            hitEntity: traceState.hitEntity
         }
     },
     SpawnGrenadeProjectile: (config: Record<string, unknown>) => {
@@ -138,5 +173,7 @@ export const fakeNative = {
         return new FakeEntity("grenade", "hegrenade_projectile")
     },
     OnGrenadeBounce: (callback: (event: never) => void) => registerHandler("OnGrenadeBounce", callback),
+    OnPlayerJump: (callback: (event: never) => void) => registerHandler("OnPlayerJump", callback),
+    OnPlayerKill: (callback: (event: never) => void) => registerHandler("OnPlayerKill", callback),
     OnCustomHudClicked: (callback: (event: never) => void) => registerHandler("OnCustomHudClicked", callback)
 }

@@ -117,11 +117,10 @@ Instance.OnGrenadeThrow(({ weapon, projectile }) => {
 })
 
 Instance.OnGrenadeBounce(({ projectile, hitEntity, normal }) => {
-    const nade = Instance.Wrap(projectile)       // keeps Detonate(), adds Vec3 results
-    // normal is already a Vec3, so the maths is right there
-    const spark = nade.GetAbsOrigin().add(normal.scale(4))
+    // projectile arrives wrapped (keeps Detonate(), has Vec3 results) and normal is already a Vec3
+    const spark = projectile.GetAbsOrigin().add(normal.scale(4))
     Instance.DebugLine({ start: spark, end: spark.add(normal.scale(16)), duration: 2 })
-    if (hitEntity.GetEntityName() === "kill_zone") nade.Detonate()
+    if (hitEntity.GetEntityName() === "kill_zone") projectile.Detonate()
 })
 ```
 

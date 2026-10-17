@@ -1,8 +1,21 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test"
 import type { Entity } from "cs_script/point_script"
-import { asEntity, emit, entities, eventHandlers, FakeCustomHudLayout, FakeEntity, FakePointTemplate, fakeNative, fired } from "./native-mock.js"
+import {
+    asEntity,
+    controllers,
+    emit,
+    entities,
+    eventHandlers,
+    FakeCustomHudLayout,
+    FakeEntity,
+    FakePlayerPawn,
+    FakePointTemplate,
+    fakeNative,
+    fired,
+    StubEntity,
+    traceState
+} from "./native-mock.js"
 
-class StubEntity {}
 mock.module("cs_script/point_script", () => ({
     Instance: fakeNative,
     Entity: StubEntity,
@@ -17,6 +30,8 @@ mock.module("cs_script/point_script", () => ({
     CSGrenadeProjectileBase: class extends StubEntity {},
     CSPlantedC4: class extends StubEntity {},
     CSPlayerCamera: class extends StubEntity {},
+    CustomPlayerCamera: class extends StubEntity {},
+    CustomCameraMode: { DISABLED: 0, CONTROLLED: 1, CONTROLLED_POSITION: 2, FOLLOW_POSITION: 3 },
     CustomHudLayout: class extends StubEntity {},
     CSGrenadeType: { HE: 0, FLASHBANG: 1, MOLOTOV: 2, INCENDIARY: 3, DECOY: 4, SMOKE: 5 },
     CSMoveType: { INVALID: -1, NONE: 0, WALK: 1, FLYGRAVITY: 2, VPHYSICS: 3, NOCLIP: 4, OBSERVER: 5, LADDER: 6, CUSTOM: 7 },
@@ -43,6 +58,8 @@ const inputsOf = (entity: Entity): DynamicInputs => wrap(entity) as unknown as D
 beforeEach(() => {
     fired.length = 0
     entities.length = 0
+    controllers.length = 0
+    traceState.hitEntity = undefined
     for (const event of Object.keys(eventHandlers)) delete eventHandlers[event]
 })
 
@@ -66,18 +83,48 @@ describe("wrap proxy", () => {
 
     test("value + params both work", () => {
         const entity = asEntity(new FakeEntity("relay", "logic_relay"))
-        inputsOf(entity).SetMessage("hi", { delay: 2 })
-        expect(fired).toEqual([{ target: entity, input: "SetMessage", value: "hi", caller: undefined, activator: undefined, delay: 2 }])
+        inputsOf(entity).RunScriptCode("hi", { delay: 2 })
+        expect(fired).toEqual([{ target: entity, input: "RunScriptCode", value: "hi", caller: undefined, activator: undefined, delay: 2 }])
     })
 
     test("vector values pass through, angle objects become strings", () => {
         const entity = asEntity(new FakeEntity("thing"))
-        const inputs = inputsOf(entity)
-        inputs.SetVelocity(new Vec3(1, 2, 3))
-        inputs.SetAngles(new Euler(10, 20, 30))
+        wrap(entity).Input("SetVelocity", new Vec3(1, 2, 3))
+        wrap(entity).Input("SetAngles", new Euler(10, 20, 30))
         const [velocity, angles] = fired
         expect(velocity?.value).toEqual(new Vec3(1, 2, 3))
         expect(angles?.value).toBe("10 20 30")
+    })
+
+    test("a member that is not an FGD input of the class is a custom property on the raw entity", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        const wrapped = wrap(asEntity(pawn)) as unknown as { planks?: number; state?: string; Open?: unknown }
+        // never set: reads as undefined, exactly like a vanilla entity variable - so `?? 0` works
+        expect(wrapped.planks).toBeUndefined()
+        expect("planks" in wrapped).toBe(false)
+        wrapped.planks = (wrapped.planks ?? 0) + 1
+        wrapped.planks = (wrapped.planks ?? 0) + 1
+        expect(wrapped.planks).toBe(2)
+        // stored on the raw entity, so it is there for anyone holding the native entity too
+        expect((pawn as unknown as { planks?: number }).planks).toBe(2)
+        expect("planks" in wrapped).toBe(true)
+        // and it survives looking the entity up again
+        expect((wrap(asEntity(pawn)) as unknown as { planks?: number }).planks).toBe(2)
+        // "player" is not an FGD class, so even an input-sounding name is just an unset property here
+        expect(wrapped.Open).toBeUndefined()
+        expect(fired).toEqual([])
+        delete (wrapped as { planks?: number }).planks
+        expect(wrapped.planks).toBeUndefined()
+    })
+
+    test("only names the FGD declares as inputs of the class fire an input", () => {
+        const door = wrap(asEntity(new FakeEntity("door_1", "func_door"))) as unknown as Record<string, unknown>
+        expect(typeof door.Open).toBe("function")
+        expect(typeof door.Close).toBe("function")
+        expect(door.planks).toBeUndefined()
+        expect(door.SomethingMadeUp).toBeUndefined()
+        ;(door.Open as () => void)()
+        expect(fired.map(record => record.input)).toEqual(["Open"])
     })
 
     test("base methods convert to Vec3/Euler", () => {
@@ -162,11 +209,26 @@ describe("Instance wrapper", () => {
         expect(fired).toEqual([{ input: "__connect:OnTrigger", target: entity }])
     })
 
+    test("ConnectOutput callbacks get the raw activator (so instanceof works) and a Vec3 value", () => {
+        const relay = new FakeEntity("relay", "logic_relay")
+        const pawn = new FakePlayerPawn("pawn", "player")
+        let seen: { activator?: unknown; caller?: unknown; value?: unknown } | undefined
+        Instance.ConnectOutput(wrap(asEntity(relay)), "OnTrigger", data => {
+            seen = data
+        })
+        emit("output:OnTrigger", { activator: pawn, caller: relay, value: { x: 1, y: 2, z: 3 } })
+        expect(seen?.activator).toBe(pawn)
+        expect(seen?.activator).toBeInstanceOf(StubEntity)
+        expect(seen?.activator).not.toBeInstanceOf(TypedEntity)
+        expect(seen?.caller).toBe(relay)
+        expect(seen?.value).toEqual(new Vec3(1, 2, 3))
+    })
+
     test("ForceSpawnTemplate maps spawned entities by pre-fixup name", () => {
         const template = new FakePointTemplate("my_template", "point_template")
         template.spawnResult = [
-            new FakeEntity("child_particle&0001", "info_particle_system"),
-            new FakeEntity("child_door&0001", "func_door"),
+            new FakeEntity("child_particle_37", "info_particle_system"),
+            new FakeEntity("child_door_37", "func_door"),
             new FakeEntity("", "prop_dynamic")
         ]
         entities.push(template)
@@ -174,7 +236,7 @@ describe("Instance wrapper", () => {
         const result = Instance.ForceSpawnTemplate({ template: "my_template", origin: new Vec3(5, 5, 5), angles: new Euler(0, 90, 0) })
         expect(result).toBeDefined()
         if (!result) return
-        expect(Object.keys(result).sort()).toEqual(["allEntities", "child_door", "child_particle"])
+        expect(Object.keys(result).sort()).toEqual(["allEntities", "child_door", "child_door_37", "child_particle", "child_particle_37"])
         expect(result.allEntities).toHaveLength(3)
         const children = result as unknown as { child_particle?: unknown }
         expect(children.child_particle instanceof TypedEntity).toBe(true)
@@ -183,9 +245,130 @@ describe("Instance wrapper", () => {
         expect(template.lastSpawnArgs.at(1)).toEqual({ pitch: 0, yaw: 90, roll: 0 })
     })
 
+    test('ForceSpawnTemplate strips the Source 1 style "&0001" fixup too', () => {
+        const template = new FakePointTemplate("legacy_template", "point_template")
+        template.spawnResult = [new FakeEntity("child_door&0001", "func_door")]
+        entities.push(template)
+
+        const result = Instance.ForceSpawnTemplate({ template: "legacy_template" })
+        expect(Object.keys(result ?? {}).sort()).toEqual(["allEntities", "child_door", "child_door&0001"])
+    })
+
+    test("ForceSpawnTemplate keeps names a template with fixup off spawned verbatim", () => {
+        const template = new FakePointTemplate("preserved_template", "point_template")
+        const door = new FakeEntity("door_1", "func_door")
+        template.spawnResult = [door]
+        entities.push(template)
+
+        const result = Instance.ForceSpawnTemplate({ template: "preserved_template" })
+        // "door_1" is indistinguishable from a fixed-up "door", so both keys are offered and the
+        // name the template actually spawned is the one that is guaranteed to be right.
+        const children = result as unknown as { door_1?: { raw?: unknown }; door?: { raw?: unknown } }
+        expect(children.door_1?.raw).toBe(asEntity(door))
+        expect(children.door?.raw).toBe(asEntity(door))
+    })
+
+    test("ForceSpawnTemplate returns every entity sharing a name as an array", () => {
+        const template = new FakePointTemplate("barricade_template", "point_template")
+        const planks = [37, 38, 39, 40, 41, 42].map(id => new FakeEntity(`plank_${id}`, "prop_dynamic"))
+        const hammer = new FakeEntity("hammer_43", "prop_physics")
+        template.spawnResult = [...planks, hammer]
+        entities.push(template)
+
+        const result = Instance.ForceSpawnTemplate({ template: "barricade_template" })
+        const children = result as unknown as { plank?: { raw?: unknown }[]; hammer?: { raw?: unknown }; plank_39?: { raw?: unknown } }
+        expect(Array.isArray(children.plank)).toBe(true)
+        expect(children.plank?.map(plank => plank.raw)).toEqual(planks.map(asEntity))
+        expect(children.plank?.every(plank => plank instanceof TypedEntity)).toBe(true)
+        // a name only one entity carries is still a single wrapper, and the raw fixed-up names stay singles
+        expect(children.hammer?.raw).toBe(asEntity(hammer))
+        expect(children.plank_39?.raw).toBe(asEntity(planks[2]))
+    })
+
+    test("ForceSpawnTemplate groups identical names when the template's fixup is off", () => {
+        const template = new FakePointTemplate("raw_template", "point_template")
+        const planks = [new FakeEntity("plank", "prop_dynamic"), new FakeEntity("plank", "prop_dynamic")]
+        template.spawnResult = planks
+        entities.push(template)
+
+        const result = Instance.ForceSpawnTemplate({ template: "raw_template" })
+        const children = result as unknown as { plank?: { raw?: unknown }[] }
+        expect(children.plank?.map(plank => plank.raw)).toEqual(planks.map(asEntity))
+    })
+
+    test("ForceSpawnTemplate treats an empty spawn result as a failure", () => {
+        const template = new FakePointTemplate("empty_template", "point_template")
+        template.spawnResult = []
+        entities.push(template)
+        expect(Instance.ForceSpawnTemplate({ template: "empty_template" })).toBeUndefined()
+    })
+
     test("ForceSpawnTemplate returns undefined for a missing template", () => {
         const result = Instance.ForceSpawnTemplate({ template: "nope" })
         expect(result).toBeUndefined()
+    })
+})
+
+describe("native methods reached through a wrapper", () => {
+    test("entities they return are wrapped, so vectors on those are Vec3/Euler", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        entities.push(pawn)
+        const player = Instance.FindEntityByClass("player")
+        if (!player) throw new Error("player not found")
+
+        const camera = player.GetCustomCamera()
+        expect(camera).toBeInstanceOf(TypedEntity)
+        expect(camera.raw).toBe(asEntity(pawn.camera))
+        expect(camera.GetAbsOrigin()).toBeInstanceOf(Vec3)
+        expect(camera.GetAbsOrigin()).toEqual(new Vec3(1, 2, 3))
+        // the same camera comes back as the same wrapper
+        expect(player.GetCustomCamera()).toBe(camera)
+    })
+
+    test("vectors and angles they return are converted", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        entities.push(pawn)
+        const player = Instance.FindEntityByClass("player")
+        if (!player) throw new Error("player not found")
+        // TypedEntity's own conversions
+        expect(player.GetEyeAngles()).toBeInstanceOf(Euler)
+        expect(player.GetEyePosition()).toEqual(new Vec3(7, 8, 9))
+        // plain values pass through
+        expect(player.GetPlayerSlot()).toBe(3)
+    })
+
+    test("arrays of entities they return are wrapped element-wise", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        const weapons = (wrap(asEntity(pawn)) as unknown as { GetWeapons: () => { raw?: unknown }[] }).GetWeapons()
+        expect(weapons).toHaveLength(2)
+        expect(weapons.every(weapon => weapon instanceof TypedEntity)).toBe(true)
+        expect(weapons.map(weapon => weapon.raw)).toEqual(pawn.weapons.map(asEntity))
+    })
+
+    test("wrappers passed into them are unwrapped, including inside a config object", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        const weapon = new FakeEntity("ak", "weapon_ak47")
+        const wrappedPawn = wrap(asEntity(pawn)) as unknown as { DropWeapon: (target: unknown) => void }
+        wrappedPawn.DropWeapon(wrap(asEntity(weapon)))
+        wrappedPawn.DropWeapon({ followEntity: wrap(asEntity(weapon)), offset: new Vec3(1, 2, 3) })
+        expect(fired[0]?.value).toBe(asEntity(weapon))
+        expect(fired[1]?.value).toEqual({ followEntity: asEntity(weapon), offset: new Vec3(1, 2, 3) })
+    })
+
+    test("wrapping a wrapper returns the same wrapper", () => {
+        const entity = asEntity(new FakeEntity("door_1", "func_door"))
+        const wrapped = wrap(entity)
+        expect(Instance.Wrap(wrapped)).toBe(wrapped)
+        expect(Instance.Wrap(entity)).toBe(wrapped)
+    })
+
+    test("trace hits are wrapped", () => {
+        const wall = new FakeEntity("wall", "func_brush")
+        traceState.hitEntity = wall
+        const pawn = new FakePlayerPawn("pawn", "player")
+        const result = Instance.TracePlayer({ start: new Vec3(0, 0, 0), end: new Vec3(0, 0, 64), player: wrap(asEntity(pawn)) })
+        expect(result.hitEntity).toBeInstanceOf(TypedEntity)
+        expect(result.hitEntity?.raw).toBe(asEntity(wall))
     })
 })
 
@@ -298,26 +481,66 @@ describe("new cs_script APIs", () => {
         expect(projectile.GetAbsOrigin()).toBeInstanceOf(Vec3)
     })
 
-    test("OnGrenadeBounce converts the surface normal to a Vec3", () => {
+    test("OnGrenadeBounce converts the surface normal to a Vec3 and wraps the entities", () => {
         const projectile = new FakeEntity("nade", "hegrenade_projectile")
         const wall = new FakeEntity("wall", "func_brush")
-        let seen: { normal: unknown; bounces: number } | undefined
+        let seen: { projectile: { raw?: unknown }; hitEntity: { raw?: unknown }; normal: unknown; bounces: number } | undefined
         Instance.OnGrenadeBounce(event => {
             seen = event
         })
         emit("OnGrenadeBounce", { projectile, hitEntity: wall, normal: { x: 0, y: 0, z: 1 }, bounces: 2 })
         expect(seen?.normal).toBeInstanceOf(Vec3)
         expect(seen?.bounces).toBe(2)
+        expect(seen?.projectile).toBeInstanceOf(TypedEntity)
+        expect(seen?.projectile.raw).toBe(asEntity(projectile))
+        expect(seen?.hitEntity.raw).toBe(asEntity(wall))
     })
 
-    test("OnCustomHudClicked passes the layout and button id straight through", () => {
+    test("OnCustomHudClicked wraps the player and layout and passes the button id through", () => {
         const layout = new FakeCustomHudLayout("welcome_layout", "custom_hud_layout")
-        let seen: { buttonId: string } | undefined
+        const player = new FakeEntity("controller", "cs_player_controller")
+        let seen: { player: { raw?: unknown }; layout: { raw?: unknown }; buttonId: string } | undefined
         Instance.OnCustomHudClicked(event => {
             seen = event
         })
-        emit("OnCustomHudClicked", { player: undefined, layout, buttonId: "play_button" })
+        emit("OnCustomHudClicked", { player, layout, buttonId: "play_button" })
         expect(seen?.buttonId).toBe("play_button")
+        expect(seen?.layout).toBeInstanceOf(TypedEntity)
+        expect(seen?.layout.raw).toBe(asEntity(layout))
+        expect(seen?.player.raw).toBe(asEntity(player))
+    })
+
+    test("player events hand out wrapped pawns, with optional entities left undefined", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        const attacker = new FakePlayerPawn("attacker", "player")
+        let jumped: { player: { raw?: unknown } } | undefined
+        let killed: { player: { raw?: unknown }; attacker?: { raw?: unknown }; weapon?: unknown } | undefined
+        Instance.OnPlayerJump(event => {
+            jumped = event
+        })
+        Instance.OnPlayerKill(event => {
+            killed = event
+        })
+        emit("OnPlayerJump", { player: pawn })
+        emit("OnPlayerKill", { player: pawn, attacker, weapon: undefined })
+        expect(jumped?.player).toBeInstanceOf(TypedEntity)
+        expect(jumped?.player.raw).toBe(asEntity(pawn))
+        expect(killed?.attacker?.raw).toBe(asEntity(attacker))
+        expect(killed?.weapon).toBeUndefined()
+    })
+
+    test("GetPlayerController returns a wrapper whose GetPlayerPawn result is wrapped too", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        const controller = Object.assign(new FakeEntity("controller", "cs_player_controller"), { GetPlayerPawn: () => pawn })
+        controllers.push(controller)
+
+        const found = Instance.GetPlayerController(0)
+        expect(found).toBeInstanceOf(TypedEntity)
+        const foundPawn = found?.GetPlayerPawn()
+        expect(foundPawn).toBeInstanceOf(TypedEntity)
+        expect(foundPawn?.raw).toBe(asEntity(pawn))
+        expect(Instance.GetPlayerController(1)).toBeUndefined()
+        expect(Instance.GetAllPlayerControllers()).toHaveLength(1)
     })
 
     test("a wrapped custom_hud_layout still exposes the native layout methods", () => {

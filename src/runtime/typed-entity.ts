@@ -1,6 +1,21 @@
 import { Euler, Vec3 } from "@s2ze/math"
-import type { CSMoveType, Entity, EntityDamage, InputValue as NativeInputValue, QAngle } from "cs_script/point_script"
-import { Instance as Native } from "cs_script/point_script"
+import type {
+    C4,
+    CSGrenadeProjectileBase,
+    CSMoveType,
+    CSObserverPawn,
+    CSPlantedC4,
+    CSPlayerController,
+    CSPlayerPawn,
+    CSWeaponBase,
+    CustomPlayerCamera,
+    Entity,
+    EntityDamage,
+    InputValue as NativeInputValue,
+    QAngle
+} from "cs_script/point_script"
+import { Instance as Native, Entity as NativeEntity } from "cs_script/point_script"
+import { entityInputs } from "../generated/inputs.js"
 import type { OutputNamesOf } from "./registry.js"
 
 /** Anything shaped like a position/direction. `Vec3` from `@s2ze/math` and Valve's `Vector` both qualify. */
@@ -40,6 +55,60 @@ export const toNativeInputValue = (value: InputValue | undefined): NativeInputVa
     if (isAngleObject(value)) return `${value.pitch} ${value.yaw} ${value.roll}`
     return value
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null
+const isPlainObject = (value: unknown): value is Record<string, unknown> => isRecord(value) && Object.getPrototypeOf(value) === Object.prototype
+const hasNumbers = (value: Record<string, unknown>, keys: string[]): boolean => keys.every(key => typeof value[key] === "number")
+
+/**
+ * Convert a value coming back from the native API into what the framework promises: entities are
+ * wrapped, `{x,y,z}` becomes a `Vec3`, `{pitch,yaw,roll}` becomes an `Euler`, and arrays or plain
+ * records are converted member by member. Anything else passes through untouched.
+ */
+export const fromNative = (value: unknown): unknown => {
+    if (value instanceof NativeEntity) return wrap(value)
+    if (value instanceof Vec3 || value instanceof Euler) return value
+    if (Array.isArray(value)) return value.map(fromNative)
+    if (!isRecord(value)) return value
+    if (hasNumbers(value, ["pitch", "yaw", "roll"])) return new Euler(value as unknown as QAngle)
+    if (hasNumbers(value, ["x", "y", "z"])) return new Vec3(value as unknown as VectorInput)
+    if (!isPlainObject(value)) return value
+    const converted: Record<string, unknown> = {}
+    for (const [key, member] of Object.entries(value)) converted[key] = fromNative(member)
+    return converted
+}
+
+/**
+ * Convert a value going into the native API: wrappers become the raw entity they hold, and arrays
+ * or plain records (a follow config with a `followEntity`, say) are converted member by member.
+ */
+export const toNative = (value: unknown): unknown => {
+    if (value instanceof TypedEntity) return value.raw
+    if (Array.isArray(value)) return value.map(toNative)
+    if (!isPlainObject(value)) return value
+    const converted: Record<string, unknown> = {}
+    for (const [key, member] of Object.entries(value)) converted[key] = toNative(member)
+    return converted
+}
+
+/**
+ * What an entity output or script input hands to its callback.
+ *
+ * `caller` and `activator` are the raw native entities, exactly as cs_script delivers them, so
+ * `activator instanceof CSPlayerPawn` works the way it does against the native Instance. Call
+ * `Instance.Wrap` on one when you want the framework's helpers. A vector `value` is a `Vec3`.
+ */
+export interface OutputCallbackData {
+    value?: Wrapped<NativeInputValue>
+    caller?: Entity
+    activator?: Entity
+}
+
+export const wrapOutputData = (data: { value?: NativeInputValue; caller?: Entity; activator?: Entity }): OutputCallbackData => ({
+    value: fromNative(data.value) as Wrapped<NativeInputValue>,
+    caller: data.caller,
+    activator: data.activator
+})
 
 export const toQAngle = (angle: AngleInput | undefined): QAngle | undefined => {
     if (angle === undefined) return undefined
@@ -90,11 +159,8 @@ export class TypedEntity<TRaw extends Entity = Entity> {
     }
 
     /** Connect one of this entity's outputs to a callback. Returns a connection id for `Instance.DisconnectOutput`. */
-    ConnectOutput(
-        output: OutputNamesOf<this>,
-        callback: (inputData: { value?: NativeInputValue; caller?: Entity; activator?: Entity }) => void
-    ): number | undefined {
-        return Native.ConnectOutput(this.raw, output as string, callback)
+    ConnectOutput(output: OutputNamesOf<this>, callback: (inputData: OutputCallbackData) => void): number | undefined {
+        return Native.ConnectOutput(this.raw, output as string, data => callback(wrapOutputData(data)))
     }
 
     IsValid(): boolean {
@@ -191,9 +257,13 @@ export class TypedEntity<TRaw extends Entity = Entity> {
     SetEntityName(name: string): void {
         this.raw.SetEntityName(name)
     }
-    GetOwner(): AnyEntity | undefined {
+    /**
+     * The owning entity, wrapped. Typed from the native class, so a weapon's owner is a `PlayerPawn`
+     * (Valve narrows `CSWeaponBase.GetOwner`) while a plain entity's owner is an `AnyEntity`.
+     */
+    GetOwner(): Wrapped<ReturnType<TRaw["GetOwner"]>> {
         const owner = this.raw.GetOwner()
-        return owner ? wrap(owner) : undefined
+        return (owner ? wrap(owner) : undefined) as Wrapped<ReturnType<TRaw["GetOwner"]>>
     }
     SetOwner(owner: Entity | TypedEntity | undefined): void {
         this.raw.SetOwner(unwrap(owner))
@@ -282,13 +352,89 @@ type AssertTrue<T extends true> = T
 export type _TypedEntityIsAssignableToNativeEntity = AssertTrue<TypedEntity extends Entity ? true : false>
 
 /**
+ * What a native value becomes once it has passed through a wrapper: entities come back wrapped,
+ * vectors and angles become `Vec3`/`Euler`, arrays are converted element-wise and everything else
+ * is untouched. This is the type-level twin of `fromNative`.
+ *
+ * The classes that reference each other (a pawn's controller has a pawn, a camera has its
+ * player...) resolve to the named interfaces below rather than the generic `WrappedNative`. The
+ * two are the same shape; the names are what let TypeScript follow the cycle. Most-derived
+ * classes are tested first so a `C4` is not mistaken for a plain weapon.
+ */
+export type Wrapped<T> = T extends CSPlayerPawn
+    ? PlayerPawn
+    : T extends CSPlayerController
+      ? PlayerController
+      : T extends CSObserverPawn
+        ? ObserverPawn
+        : T extends CustomPlayerCamera
+          ? PlayerCamera
+          : T extends C4
+            ? C4Weapon
+            : T extends CSWeaponBase
+              ? Weapon
+              : T extends CSGrenadeProjectileBase
+                ? GrenadeProjectile
+                : T extends CSPlantedC4
+                  ? PlantedC4
+                  : T extends Entity
+                    ? WrappedNative<T>
+                    : T extends QAngle
+                      ? Euler
+                      : T extends VectorInput
+                        ? Vec3
+                        : T extends readonly (infer Item)[]
+                          ? Wrapped<Item>[]
+                          : T
+
+/** A native method with its result converted (see `Wrapped`); anything that is not a method is left alone. */
+export type WrappedMember<T> = T extends (...args: infer Args) => infer Result ? (...args: Args) => Wrapped<Result> : T
+
+/** The members a wrapper forwards to its native class, with converted results. `TypedEntity`'s own members win. */
+export type WrappedMembers<TRaw> = { [K in keyof Omit<TRaw, keyof TypedEntity>]: WrappedMember<TRaw[K]> }
+
+/**
  * A wrapped native entity: everything `TypedEntity` provides (entity I/O, `Vec3`/`Euler` results)
  * plus every method of the underlying native class that `TypedEntity` does not already replace.
  *
- * This is what `Instance.Wrap` returns, so wrapping a `CSPlayerPawn` keeps `GetCamera()`,
- * wrapping a `CustomHudLayout` keeps `SetHasClass()`, and so on.
+ * The forwarded methods convert their results too: a wrapped `CSPlayerPawn` keeps
+ * `GetCustomCamera()`, and the camera it returns is itself wrapped, so `GetAbsOrigin()` on it is a
+ * `Vec3`. Wrappers passed into those methods are unwrapped on the way in.
  */
-export type WrappedNative<TRaw extends Entity> = TypedEntity<TRaw> & Omit<TRaw, keyof TypedEntity>
+export type WrappedNative<TRaw extends Entity> = TypedEntity<TRaw> & WrappedMembers<TRaw>
+
+// The named wrappers. Each is exactly `WrappedNative<Class>`, spelled as an interface so the type
+// has a stable identity - which is what lets TypeScript relate the mutually recursive pawn,
+// controller, observer and camera types back to Valve's classes.
+
+/** A wrapped player pawn: what player events, `FindEntitiesByClass("player")` and `controller.GetPlayerPawn()` hand you. */
+export interface PlayerPawn extends TypedEntity<CSPlayerPawn>, WrappedMembers<CSPlayerPawn> {}
+/** A wrapped player controller: what `Instance.GetPlayerController` and `pawn.GetPlayerController()` hand you. */
+export interface PlayerController extends TypedEntity<CSPlayerController>, WrappedMembers<CSPlayerController> {}
+/** A wrapped observer pawn: what `controller.GetObserverPawn()` hands you. */
+export interface ObserverPawn extends TypedEntity<CSObserverPawn>, WrappedMembers<CSObserverPawn> {}
+/** A wrapped custom camera: what `pawn.GetCustomCamera()` hands you. */
+export interface PlayerCamera extends TypedEntity<CustomPlayerCamera>, WrappedMembers<CustomPlayerCamera> {}
+/** A wrapped weapon: what weapon events, `pawn.GetActiveWeapon()` and friends hand you. */
+export interface Weapon extends TypedEntity<CSWeaponBase>, WrappedMembers<CSWeaponBase> {}
+/** A wrapped C4 weapon (the carried bomb, as opposed to a `PlantedC4`). */
+export interface C4Weapon extends TypedEntity<C4>, WrappedMembers<C4> {}
+/** A wrapped grenade projectile: what `OnGrenadeThrow`, `OnGrenadeBounce` and `SpawnGrenadeProjectile` hand you. */
+export interface GrenadeProjectile extends TypedEntity<CSGrenadeProjectileBase>, WrappedMembers<CSGrenadeProjectileBase> {}
+/** A wrapped planted bomb: what the bomb events hand you. */
+export interface PlantedC4 extends TypedEntity<CSPlantedC4>, WrappedMembers<CSPlantedC4> {}
+
+/**
+ * Wrappers must still be accepted anywhere the native class is expected, so a wrapped pawn can
+ * be handed to code typed against `CSPlayerPawn`. These fail the build if the conversion of
+ * forwarded results ever breaks that.
+ */
+export type _WrappedPawnIsAssignableToNative = AssertTrue<PlayerPawn extends CSPlayerPawn ? true : false>
+export type _WrappedControllerIsAssignableToNative = AssertTrue<PlayerController extends CSPlayerController ? true : false>
+export type _WrappedCameraIsAssignableToNative = AssertTrue<PlayerCamera extends CustomPlayerCamera ? true : false>
+export type _WrappedWeaponIsAssignableToNative = AssertTrue<Weapon extends CSWeaponBase ? true : false>
+export type _WrappedProjectileIsAssignableToNative = AssertTrue<GrenadeProjectile extends CSGrenadeProjectileBase ? true : false>
+export type _WrappedPlantedC4IsAssignableToNative = AssertTrue<PlantedC4 extends CSPlantedC4 ? true : false>
 
 /**
  * A TypedEntity with no compile-time class information.
@@ -301,15 +447,45 @@ export type AnyEntity = TypedEntity & {
 
 const wrapperCache = new WeakMap<Entity, TypedEntity>()
 
+const inputSetCache = new Map<string, ReadonlySet<string>>()
+
+/**
+ * Whether `name` is an entity input of the given classname according to the FGD.
+ *
+ * This is what lets a wrapper tell `door.Open()` (an input, fired through entity I/O) apart from
+ * `pawn.planks` (a custom property that lives on the raw entity). Inputs are strictly declared in
+ * the FGD, so anything not listed there for the class is a custom property. Classes the FGD does
+ * not know have no inputs; fire those explicitly with `.Input(name)`.
+ */
+export const isEntityInput = (classname: string, name: string): boolean => {
+    let inputs = inputSetCache.get(classname)
+    if (!inputs) {
+        inputs = new Set(entityInputs[classname] ?? [])
+        inputSetCache.set(classname, inputs)
+    }
+    return inputs.has(name)
+}
+
+/**
+ * Members the wrapper handles: its own (`TypedEntity`), then the raw entity's, then FGD inputs,
+ * and finally custom properties - which read, write and delete straight through to the raw
+ * entity, exactly as they would on a vanilla cs_script entity variable. So a custom property
+ * that was never set reads as `undefined`, and one that is set survives being looked up again.
+ */
 const proxyHandler: ProxyHandler<TypedEntity> = {
     get(target, prop, receiver) {
         if (prop in target) return Reflect.get(target, prop, receiver)
         const raw = target.raw as unknown as Record<PropertyKey, unknown>
         const rawValue = raw[prop]
-        if (typeof rawValue === "function") return (rawValue as (...args: unknown[]) => unknown).bind(target.raw)
-        if (rawValue !== undefined) return rawValue
-        if (typeof prop !== "string") return undefined
-        // Unknown member: treat the call as firing the entity input of the same name.
+        if (typeof rawValue === "function") {
+            // A native method: unwrap what goes in, convert what comes out (see toNative/fromNative).
+            const method = rawValue as (...args: unknown[]) => unknown
+            return (...args: unknown[]) => fromNative(method.apply(target.raw, args.map(toNative)))
+        }
+        // Anything else stored on the raw entity is a custom property - hand it back untouched.
+        if (rawValue !== undefined || prop in raw) return rawValue
+        if (typeof prop !== "string" || !isEntityInput(target.raw.GetClassName(), prop)) return undefined
+        // An FGD input of this class: calling it fires the input through entity I/O.
         return (a?: unknown, b?: unknown) => {
             if (b !== undefined) {
                 target.Input(prop, a as InputValue, b as FireParams)
@@ -319,6 +495,18 @@ const proxyHandler: ProxyHandler<TypedEntity> = {
                 target.Input(prop, a as InputValue)
             }
         }
+    },
+    set(target, prop, value, receiver) {
+        if (prop in target) return Reflect.set(target, prop, value, receiver)
+        ;(target.raw as unknown as Record<PropertyKey, unknown>)[prop] = value
+        return true
+    },
+    has(target, prop) {
+        return prop in target || prop in (target.raw as unknown as Record<PropertyKey, unknown>)
+    },
+    deleteProperty(target, prop) {
+        if (prop in target) return false
+        return delete (target.raw as unknown as Record<PropertyKey, unknown>)[prop]
     }
 }
 
@@ -327,6 +515,8 @@ const proxyHandler: ProxyHandler<TypedEntity> = {
  * Wrappers are cached per entity, so `wrap(e) === wrap(e)` always holds.
  */
 export const wrap = <TRaw extends Entity>(raw: TRaw): WrappedNative<TRaw> => {
+    // Wrapping a wrapper hands back the same wrapper rather than nesting them.
+    if (raw instanceof TypedEntity) return raw as unknown as WrappedNative<TRaw>
     const cached = wrapperCache.get(raw)
     if (cached) return cached as WrappedNative<TRaw>
     // The Proxy forwards every member the native entity has, which is exactly what WrappedNative describes.

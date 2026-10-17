@@ -7,7 +7,7 @@
     },
     "files": {
         "ignoreUnknown": false,
-        "includes": ["**", "!types/point_script.d.ts", "!src/generated/entities.ts"]
+        "includes": ["**", "!types/point_script.d.ts", "!src/generated/entities.ts", "!src/generated/inputs.ts"]
     },
     "formatter": {
         "enabled": true,

@@ -1,24 +1,19 @@
 import { Euler, Vec3 } from "@s2ze/math"
 import type {
-    BombDefuseEvent,
-    BombPlantEvent,
     ColorArg,
-    CSGrenadeProjectileBase,
     CSGrenadeType,
     CSHitGroup,
-    CSPlantedC4,
-    CSPlayerController,
     CSPlayerPawn,
     CSRoundEndReason,
     CSWeaponAttackType,
-    CSWeaponBase,
-    CustomHudLayout,
     Entity,
     ModfiyPlayerDamageResult,
-    ModifyPlayerDamageEvent,
+    BombDefuseEvent as NativeBombDefuseEvent,
+    BombPlantEvent as NativeBombPlantEvent,
     BulletTraceResult as NativeBulletTraceResult,
     GrenadeBounceEvent as NativeGrenadeBounceEvent,
-    InputValue as NativeInputValue,
+    ModifyPlayerDamageEvent as NativeModifyPlayerDamageEvent,
+    PlayerDamageEvent as NativePlayerDamageEvent,
     PlayerTraceResult as NativePlayerTraceResult,
     SpawnGrenadeProjectileConfig as NativeSpawnGrenadeProjectileConfig,
     TraceResult as NativeTraceResult,
@@ -39,15 +34,24 @@ import type {
 } from "./registry.js"
 import {
     type AngleInput,
+    type AnyEntity,
     type FireParams,
+    type GrenadeProjectile,
     type InputValue,
+    type OutputCallbackData,
+    type PlantedC4,
+    type PlayerController,
+    type PlayerPawn,
     TypedEntity,
     toNativeInputValue,
     toQAngle,
     unwrap,
     type VectorInput,
+    type Weapon,
+    type Wrapped,
     type WrappedNative,
-    wrap
+    wrap,
+    wrapOutputData
 } from "./typed-entity.js"
 
 /**
@@ -86,7 +90,7 @@ export interface TraceResult {
     didHit: boolean
     startedInSolid: boolean
     normal: Vec3
-    hitEntity?: Entity
+    hitEntity?: AnyEntity
     hitGroup?: CSHitGroup
 }
 
@@ -110,7 +114,7 @@ export interface BulletTraceConfig {
 }
 
 export interface BulletTraceResult {
-    hitEntity: Entity
+    hitEntity: AnyEntity
     damage: number
     position: Vec3
     hitGroup: CSHitGroup
@@ -132,12 +136,23 @@ export interface PlayerTraceResult {
     didHit: boolean
     startedInSolid: boolean
     normal: Vec3
-    hitEntity?: Entity
+    hitEntity?: AnyEntity
 }
 
+/**
+ * A native event payload as the framework delivers it: every entity in it is wrapped and every
+ * vector or angle is a `Vec3`/`Euler`. Optional fields stay optional.
+ */
+export type WrappedEvent<E> = { [K in keyof E]: Wrapped<E[K]> }
+
+export type ModifyPlayerDamageEvent = WrappedEvent<NativeModifyPlayerDamageEvent>
+export type PlayerDamageEvent = WrappedEvent<NativePlayerDamageEvent>
+export type BombPlantEvent = WrappedEvent<NativeBombPlantEvent>
+export type BombDefuseEvent = WrappedEvent<NativeBombDefuseEvent>
+
 export interface GrenadeBounceEvent {
-    projectile: CSGrenadeProjectileBase
-    hitEntity: Entity
+    projectile: GrenadeProjectile
+    hitEntity: AnyEntity
     /** The surface normal at the point of impact. */
     normal: Vec3
     /** @deprecated Valve will remove this field in a future update. */
@@ -180,7 +195,28 @@ export interface ForceSpawnTemplateParams<T extends TemplateNameArg> {
     template: T
     origin?: VectorInput
     angles?: AngleInput
+    /** Log every entity the template spawned (class and name) and the keys the result was given. Handy when a child comes back `undefined`. */
+    debug?: boolean
 }
+
+/** Wrap an entity that may be absent. */
+const wrapOptional = <T extends Entity>(entity: T | undefined): WrappedNative<T> | undefined => (entity ? wrap(entity) : undefined)
+
+/**
+ * Convert a damage event: the fields are named one by one rather than spread, because the game
+ * hands over host objects whose properties are not guaranteed to be enumerable.
+ */
+const convertDamageEvent = <E extends NativeModifyPlayerDamageEvent | NativePlayerDamageEvent>(event: E): WrappedEvent<E> =>
+    ({
+        player: wrap(event.player),
+        damage: event.damage,
+        damageTypes: event.damageTypes,
+        damageFlags: event.damageFlags,
+        hitGroup: event.hitGroup,
+        inflictor: wrapOptional(event.inflictor),
+        attacker: wrapOptional(event.attacker),
+        weapon: wrapOptional(event.weapon)
+    }) as WrappedEvent<E>
 
 const convertTraceResult = (result: NativeTraceResult): TraceResult => ({
     fraction: result.fraction,
@@ -188,7 +224,7 @@ const convertTraceResult = (result: NativeTraceResult): TraceResult => ({
     didHit: result.didHit,
     startedInSolid: result.startedInSolid,
     normal: new Vec3(result.normal),
-    hitEntity: result.hitEntity,
+    hitEntity: wrapOptional(result.hitEntity),
     hitGroup: result.hitGroup
 })
 
@@ -198,11 +234,11 @@ const convertPlayerTraceResult = (result: NativePlayerTraceResult): PlayerTraceR
     didHit: result.didHit,
     startedInSolid: result.startedInSolid,
     normal: new Vec3(result.normal),
-    hitEntity: result.hitEntity
+    hitEntity: wrapOptional(result.hitEntity)
 })
 
 const convertBulletResult = (result: NativeBulletTraceResult): BulletTraceResult => ({
-    hitEntity: result.hitEntity,
+    hitEntity: wrap(result.hitEntity),
     damage: result.damage,
     position: new Vec3(result.position),
     hitGroup: result.hitGroup
@@ -231,10 +267,20 @@ const unwrapIgnoreEntity = (value: TraceConfig["ignoreEntity"]): Entity | Entity
     return toRawEntity(value)
 }
 
-/** Strip the point_template name fixup suffix: "my_entity&0001" -> "my_entity". */
+/**
+ * Strip the point_template name fixup suffix.
+ *
+ * CS2 appends "_<spawn id>" to every entity a template spawns ("my_entity" -> "my_entity_37"),
+ * so that is what comes off. The FGD still documents the Source 1 "my_entity&0001" form, so
+ * that suffix is stripped too.
+ */
 const stripTemplateSuffix = (name: string): string => {
     const index = name.indexOf("&")
-    return index === -1 ? name : name.slice(0, index)
+    const base = index === -1 ? name : name.slice(0, index)
+    const underscore = base.lastIndexOf("_")
+    if (underscore <= 0 || underscore === base.length - 1) return base
+    const suffix = base.slice(underscore + 1)
+    return /^\d+$/.test(suffix) ? base.slice(0, underscore) : base
 }
 
 /**
@@ -317,7 +363,10 @@ export class ExtendedInstance {
     OnActivate(callback: () => void): void {
         Native.OnActivate(callback)
     }
-    /** Called when input RunScriptInput is triggered on the point_script entity with a parameter value that matches name. */
+    /**
+     * Called when input RunScriptInput is triggered on the point_script entity with a parameter value that matches name.
+     * `caller` and `activator` are raw native entities, as with `ConnectOutput`, so `instanceof` checks work on them.
+     */
     OnScriptInput(name: string, callback: (inputData: { caller?: Entity; activator?: Entity }) => void): void {
         Native.OnScriptInput(name, callback)
     }
@@ -325,20 +374,20 @@ export class ExtendedInstance {
     // ---------------------------------------------------------------- events
 
     /** Called when a client finishes the initial connection handshake with the server. */
-    OnPlayerConnect(callback: (event: { player: CSPlayerController }) => void): void {
-        Native.OnPlayerConnect(callback)
+    OnPlayerConnect(callback: (event: { player: PlayerController }) => void): void {
+        Native.OnPlayerConnect(event => callback({ player: wrap(event.player) }))
     }
     /** Called when a client finishes loading and is ready to spawn. */
-    OnPlayerActivate(callback: (event: { player: CSPlayerController }) => void): void {
-        Native.OnPlayerActivate(callback)
+    OnPlayerActivate(callback: (event: { player: PlayerController }) => void): void {
+        Native.OnPlayerActivate(event => callback({ player: wrap(event.player) }))
     }
     /** Called when a client disconnects from the server. */
     OnPlayerDisconnect(callback: (event: { playerSlot: number }) => void): void {
         Native.OnPlayerDisconnect(callback)
     }
     /** Called when a player respawns, changes team, or is placed back at spawn due to a round restart. */
-    OnPlayerReset(callback: (event: { player: CSPlayerPawn }) => void): void {
-        Native.OnPlayerReset(callback)
+    OnPlayerReset(callback: (event: { player: PlayerPawn }) => void): void {
+        Native.OnPlayerReset(event => callback({ player: wrap(event.player) }))
     }
     /** Called when a new round begins. */
     OnRoundStart(callback: () => void): void {
@@ -353,102 +402,112 @@ export class ExtendedInstance {
         Native.OnBeginRoundRestart(callback)
     }
     /** Called when a player starts planting their c4. */
-    OnBombPlantStart(callback: (event: { planter: CSPlayerPawn }) => void): void {
-        Native.OnBombPlantStart(callback)
+    OnBombPlantStart(callback: (event: { planter: PlayerPawn }) => void): void {
+        Native.OnBombPlantStart(event => callback({ planter: wrap(event.planter) }))
     }
     /** Called when a player aborts planting their c4. */
-    OnBombPlantAbort(callback: (event: { planter: CSPlayerPawn }) => void): void {
-        Native.OnBombPlantAbort(callback)
+    OnBombPlantAbort(callback: (event: { planter: PlayerPawn }) => void): void {
+        Native.OnBombPlantAbort(event => callback({ planter: wrap(event.planter) }))
     }
     /** Called when a player plants their c4. */
     OnBombPlant(callback: (event: BombPlantEvent) => void): void {
-        Native.OnBombPlant(callback)
+        Native.OnBombPlant(event => callback({ plantedC4: wrap(event.plantedC4), planter: wrapOptional(event.planter) }))
     }
     /** Called when a player starts defusing a c4. */
-    OnBombDefuseStart(callback: (event: { plantedC4: CSPlantedC4 }) => void): void {
-        Native.OnBombDefuseStart(callback)
+    OnBombDefuseStart(callback: (event: { plantedC4: PlantedC4 }) => void): void {
+        Native.OnBombDefuseStart(event => callback({ plantedC4: wrap(event.plantedC4) }))
     }
     /** Called when a player aborts defusing a c4. */
-    OnBombDefuseAbort(callback: (event: { plantedC4: CSPlantedC4 }) => void): void {
-        Native.OnBombDefuseAbort(callback)
+    OnBombDefuseAbort(callback: (event: { plantedC4: PlantedC4 }) => void): void {
+        Native.OnBombDefuseAbort(event => callback({ plantedC4: wrap(event.plantedC4) }))
     }
     /** Called when a player defuses a c4. */
     OnBombDefuse(callback: (event: BombDefuseEvent) => void): void {
-        Native.OnBombDefuse(callback)
+        Native.OnBombDefuse(event => callback({ plantedC4: wrap(event.plantedC4), defuser: wrap(event.defuser) }))
     }
     /** Called when a c4 explodes. */
-    OnBombExplode(callback: (event: { plantedC4: CSPlantedC4 }) => void): void {
-        Native.OnBombExplode(callback)
+    OnBombExplode(callback: (event: { plantedC4: PlantedC4 }) => void): void {
+        Native.OnBombExplode(event => callback({ plantedC4: wrap(event.plantedC4) }))
     }
     /** Called immediately before a CSPlayerPawn takes damage to armor and health. */
     // biome-ignore lint/suspicious/noConfusingVoidType: mirrors the native cs_script callback signature, where returning nothing keeps the damage unchanged
     OnModifyPlayerDamage(callback: (event: ModifyPlayerDamageEvent) => ModfiyPlayerDamageResult | void): void {
-        Native.OnModifyPlayerDamage(callback)
+        Native.OnModifyPlayerDamage(event => callback(convertDamageEvent(event)))
     }
     /** Called when a player has taken damage. */
-    OnPlayerDamage(callback: (event: Parameters<Parameters<typeof Native.OnPlayerDamage>[0]>[0]) => void): void {
-        Native.OnPlayerDamage(callback)
+    OnPlayerDamage(callback: (event: PlayerDamageEvent) => void): void {
+        Native.OnPlayerDamage(event => callback(convertDamageEvent(event)))
     }
     /** Called when a player dies. */
-    OnPlayerKill(callback: (event: { player: CSPlayerPawn; inflictor?: Entity; attacker?: Entity; weapon?: CSWeaponBase }) => void): void {
-        Native.OnPlayerKill(callback)
+    OnPlayerKill(callback: (event: { player: PlayerPawn; inflictor?: AnyEntity; attacker?: AnyEntity; weapon?: Weapon }) => void): void {
+        Native.OnPlayerKill(event =>
+            callback({
+                player: wrap(event.player),
+                inflictor: wrapOptional(event.inflictor),
+                attacker: wrapOptional(event.attacker),
+                weapon: wrapOptional(event.weapon)
+            })
+        )
     }
     /** Called when a player jumps off the ground. */
-    OnPlayerJump(callback: (event: { player: CSPlayerPawn }) => void): void {
-        Native.OnPlayerJump(callback)
+    OnPlayerJump(callback: (event: { player: PlayerPawn }) => void): void {
+        Native.OnPlayerJump(event => callback({ player: wrap(event.player) }))
     }
     /** Called when a player hits the ground while falling. */
-    OnPlayerLand(callback: (event: { player: CSPlayerPawn }) => void): void {
-        Native.OnPlayerLand(callback)
+    OnPlayerLand(callback: (event: { player: PlayerPawn }) => void): void {
+        Native.OnPlayerLand(event => callback({ player: wrap(event.player) }))
     }
     /** Called when a player sends a chat message. `team` matches the player's team if the message was sent to team chat. */
-    OnPlayerChat(callback: (event: { player?: CSPlayerController; text: string; team: number }) => void): void {
-        Native.OnPlayerChat(callback)
+    OnPlayerChat(callback: (event: { player?: PlayerController; text: string; team: number }) => void): void {
+        Native.OnPlayerChat(event => callback({ player: wrapOptional(event.player), text: event.text, team: event.team }))
     }
     /** Called when a player pings a location. */
-    OnPlayerPing(callback: (event: { player: CSPlayerController; position: Vec3 }) => void): void {
-        Native.OnPlayerPing(event => callback({ player: event.player, position: new Vec3(event.position) }))
+    OnPlayerPing(callback: (event: { player: PlayerController; position: Vec3 }) => void): void {
+        Native.OnPlayerPing(event => callback({ player: wrap(event.player), position: new Vec3(event.position) }))
     }
     /** Called when a gun is reloaded. */
-    OnGunReload(callback: (event: { weapon: CSWeaponBase }) => void): void {
-        Native.OnGunReload(callback)
+    OnGunReload(callback: (event: { weapon: Weapon }) => void): void {
+        Native.OnGunReload(event => callback({ weapon: wrap(event.weapon) }))
     }
     /** Called when a gun emits bullets. */
-    OnGunFire(callback: (event: { weapon: CSWeaponBase }) => void): void {
-        Native.OnGunFire(callback)
+    OnGunFire(callback: (event: { weapon: Weapon }) => void): void {
+        Native.OnGunFire(event => callback({ weapon: wrap(event.weapon) }))
     }
     /** Called when a bullet hits a surface. A penetrating bullet fires this once per impact. */
-    OnBulletImpact(callback: (event: { weapon: CSWeaponBase; position: Vec3; hitEntity?: Entity }) => void): void {
-        Native.OnBulletImpact(event => callback({ weapon: event.weapon, position: new Vec3(event.position), hitEntity: event.hitEntity }))
+    OnBulletImpact(callback: (event: { weapon: Weapon; position: Vec3; hitEntity?: AnyEntity }) => void): void {
+        Native.OnBulletImpact(event => callback({ weapon: wrap(event.weapon), position: new Vec3(event.position), hitEntity: wrapOptional(event.hitEntity) }))
     }
     /** Called when a weapon is dropped. */
-    OnWeaponDrop(callback: (event: { weapon: CSWeaponBase; dropper: CSPlayerPawn }) => void): void {
-        Native.OnWeaponDrop(callback)
+    OnWeaponDrop(callback: (event: { weapon: Weapon; dropper: PlayerPawn }) => void): void {
+        Native.OnWeaponDrop(event => callback({ weapon: wrap(event.weapon), dropper: wrap(event.dropper) }))
     }
     /** Called when a weapon is picked up. */
-    OnWeaponPickup(callback: (event: { weapon: CSWeaponBase }) => void): void {
-        Native.OnWeaponPickup(callback)
+    OnWeaponPickup(callback: (event: { weapon: Weapon }) => void): void {
+        Native.OnWeaponPickup(event => callback({ weapon: wrap(event.weapon) }))
     }
     /** Called when a grenade is thrown. `projectile` is the newly created grenade projectile. */
-    OnGrenadeThrow(callback: (event: { weapon: CSWeaponBase; projectile: CSGrenadeProjectileBase }) => void): void {
-        Native.OnGrenadeThrow(callback)
+    OnGrenadeThrow(callback: (event: { weapon: Weapon; projectile: GrenadeProjectile }) => void): void {
+        Native.OnGrenadeThrow(event => callback({ weapon: wrap(event.weapon), projectile: wrap(event.projectile) }))
     }
     /** Called when a grenade bounces. `normal` is the normal of the surface it bounced off. */
     OnGrenadeBounce(callback: (event: GrenadeBounceEvent) => void): void {
         Native.OnGrenadeBounce((event: NativeGrenadeBounceEvent) =>
-            callback({ projectile: event.projectile, hitEntity: event.hitEntity, normal: new Vec3(event.normal), bounces: event.bounces })
+            callback({ projectile: wrap(event.projectile), hitEntity: wrap(event.hitEntity), normal: new Vec3(event.normal), bounces: event.bounces })
         )
     }
     /** Called when a knife attacks, even if it misses. */
-    OnKnifeAttack(callback: (event: { weapon: CSWeaponBase; attackType: CSWeaponAttackType }) => void): void {
-        Native.OnKnifeAttack(callback)
+    OnKnifeAttack(callback: (event: { weapon: Weapon; attackType: CSWeaponAttackType }) => void): void {
+        Native.OnKnifeAttack(event => callback({ weapon: wrap(event.weapon), attackType: event.attackType }))
     }
     /**
      * Called when a `<Button>` in a `custom_hud_layout` is clicked - `buttonId` is the button's `id` attribute.
      * Only fires while that layout is capturing the player's input (see `SetInputCaptureEnabled`).
+     * The layout is the same typed wrapper `FindEntityByName` returns for it.
      */
-    OnCustomHudClicked(callback: (event: { player: CSPlayerController; layout: CustomHudLayout; buttonId: string }) => void): void {
-        Native.OnCustomHudClicked(callback)
+    OnCustomHudClicked(callback: (event: { player: PlayerController; layout: WrappedEntityForClass<"custom_hud_layout">; buttonId: string }) => void): void {
+        Native.OnCustomHudClicked(event =>
+            callback({ player: wrap(event.player), layout: wrapAs<WrappedEntityForClass<"custom_hud_layout">>(event.layout), buttonId: event.buttonId })
+        )
     }
 
     // ------------------------------------------------------------ entity I/O
@@ -475,13 +534,16 @@ export class ExtendedInstance {
             delay: config.delay
         })
     }
-    /** Connect an output of an entity to a callback. For typed entities only the entity's actual FGD outputs are accepted (use `.raw` with `Instance.native.ConnectOutput` for dynamic outputs). */
+    /**
+     * Connect an output of an entity to a callback. For typed entities only the entity's actual FGD outputs are accepted (use `.raw` with `Instance.native.ConnectOutput` for dynamic outputs).
+     * The callback's `caller` and `activator` are raw native entities, so `activator instanceof CSPlayerPawn` works; wrap them with `Instance.Wrap` when you want `Vec3` results.
+     */
     ConnectOutput<T extends Entity | TypedEntity>(
         target: T,
         output: OutputNamesOf<T>,
-        callback: (inputData: { value?: NativeInputValue; caller?: Entity; activator?: Entity }) => unknown
+        callback: (inputData: OutputCallbackData) => unknown
     ): number | undefined {
-        return Native.ConnectOutput(toRawEntity(target), output as string, callback)
+        return Native.ConnectOutput(toRawEntity(target), output as string, data => callback(wrapOutputData(data)))
     }
     /** Disconnect an output connection created with ConnectOutput. */
     DisconnectOutput(connectionId: number): void {
@@ -508,13 +570,13 @@ export class ExtendedInstance {
     FindEntitiesByClass<C extends EntityClassArg>(className: C): WrappedEntityForClass<C>[] {
         return Native.FindEntitiesByClass(className).map(entity => wrapAs<WrappedEntityForClass<C>>(entity))
     }
-    /** Get the player controller in the given slot. */
-    GetPlayerController(playerSlot: number): CSPlayerController | undefined {
-        return Native.GetPlayerController(playerSlot)
+    /** Get the player controller in the given slot, wrapped - so `GetPlayerPawn()` on it hands back a wrapped pawn too. */
+    GetPlayerController(playerSlot: number): PlayerController | undefined {
+        return wrapOptional(Native.GetPlayerController(playerSlot))
     }
-    /** Get all the player controllers. Includes disconnected players. */
-    GetAllPlayerControllers(): CSPlayerController[] {
-        return Native.GetAllPlayerControllers()
+    /** Get all the player controllers, wrapped. Includes disconnected players. */
+    GetAllPlayerControllers(): PlayerController[] {
+        return Native.GetAllPlayerControllers().map(controller => wrap(controller))
     }
 
     // ---------------------------------------------------------------- traces
@@ -597,7 +659,7 @@ export class ExtendedInstance {
      * Instance.SpawnGrenadeProjectile({ type: CSGrenadeType.SMOKE, position: new Vec3(0, 0, 128) })
      * ```
      */
-    SpawnGrenadeProjectile(config: SpawnGrenadeProjectileConfig): WrappedNative<CSGrenadeProjectileBase> {
+    SpawnGrenadeProjectile(config: SpawnGrenadeProjectileConfig): GrenadeProjectile {
         const { thrower, angles, ...rest } = config
         // The native config is a union TypeScript cannot follow through the spread, so it is
         // asserted once here - the two branches are already enforced by the config types above.
@@ -630,11 +692,13 @@ export class ExtendedInstance {
      * Spawn a precached point_template by name.
      *
      * Template names from your vmaps are suggested, and the result contains each
-     * spawned entity keyed by its (pre-fixup) targetname, fully typed from the map data:
+     * spawned entity keyed by its (pre-fixup) targetname, fully typed from the map data.
+     * A name several entities in the template share comes back as an array of them:
      * ```ts
      * const spawned = Instance.ForceSpawnTemplate({ template: "my_template", origin })
      * if (spawned) {
      *     spawned.my_particle.Start()
+     *     for (const plank of spawned.my_plank) plank.Enable()   // six entities named "my_plank"
      *     Instance.Msg(spawned.allEntities.length)
      * }
      * ```
@@ -651,14 +715,45 @@ export class ExtendedInstance {
         }
         const template = found as PointTemplate
         const spawned = template.ForceSpawn(params.origin, toQAngle(params.angles))
-        if (!spawned) {
+        if (!spawned || spawned.length === 0) {
             Native.Msg(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" did not spawn any entities`)
             return undefined
         }
+        if (params.debug) {
+            const listing = spawned.map(entity => `${entity.GetClassName()} "${entity.GetEntityName()}"${entity.IsValid() ? "" : " (invalid)"}`).join(", ")
+            Native.Msg(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" spawned ${spawned.length}: ${listing}`)
+        }
         const result: Record<string, unknown> & { allEntities: Entity[] } = { allEntities: spawned }
-        for (const entity of spawned) {
-            const baseName = stripTemplateSuffix(entity.GetEntityName())
-            if (baseName !== "" && !(baseName in result)) result[baseName] = wrap(entity)
+        // Spawned names are keyed twice: as they came back, then with the fixup suffix stripped.
+        // Doing the exact names first is what keeps a template whose fixup is off working - an
+        // entity the map really called "door_1" claims "door_1" before "door_1_37" can strip onto
+        // it. The map-typed keys are the stripped ones; the raw names are just extra.
+        //
+        // Several entities landing on one key (six planks all named "plank" in Hammer) come back
+        // as an array under it, matching the array type the map analysis emits for that name.
+        const named = spawned.filter(entity => entity.GetEntityName() !== "")
+        const claim = (keyOf: (name: string) => string) => {
+            const groups = new Map<string, Entity[]>()
+            for (const entity of named) {
+                const key = keyOf(entity.GetEntityName())
+                if (key === "") continue
+                const group = groups.get(key)
+                if (group) group.push(entity)
+                else groups.set(key, [entity])
+            }
+            for (const [key, group] of groups) {
+                if (Object.hasOwn(result, key)) continue
+                const wrapped = group.map(entity => wrap(entity))
+                result[key] = wrapped.length === 1 ? wrapped[0] : wrapped
+            }
+        }
+        claim(name => name)
+        claim(stripTemplateSuffix)
+        if (params.debug) {
+            const keys = Object.keys(result).filter(key => key !== "allEntities")
+            Native.Msg(
+                `[cs_script-extended] ForceSpawnTemplate: "${params.template}" result keys: ${keys.length > 0 ? keys.join(", ") : "(none - every spawned entity was unnamed)"}`
+            )
         }
         return result as SpawnedTemplate<T>
     }
@@ -666,12 +761,18 @@ export class ExtendedInstance {
     /**
      * Wrap a native entity in its typed wrapper (cached: wrapping the same entity twice returns the same object).
      *
+     * Everything the framework hands you - lookups, event payloads, trace hits, and entities reached
+     * through other entities such as `pawn.GetCustomCamera()` - is already wrapped, so this is only
+     * needed for a raw entity from `Instance.native`. Wrapping a wrapper returns it unchanged.
+     *
      * The wrapper keeps every method of the native class - so a wrapped `CSPlayerPawn` still has
-     * `GetCamera()` and a wrapped `CustomHudLayout` still has `SetHasClass()` - and adds entity I/O
-     * and `Vec3`/`Euler` results on top.
+     * `GetCustomCamera()` and a wrapped `CustomHudLayout` still has `SetHasClass()` - and adds entity I/O
+     * and `Vec3`/`Euler` results on top, including for the results of those native methods.
      */
-    Wrap<TRaw extends Entity>(entity: TRaw): WrappedNative<TRaw> {
-        return wrap(entity)
+    Wrap<TRaw extends Entity>(entity: TypedEntity<TRaw>): WrappedNative<TRaw>
+    Wrap<TRaw extends Entity>(entity: TRaw): WrappedNative<TRaw>
+    Wrap<TRaw extends Entity>(entity: TRaw | TypedEntity<TRaw>): WrappedNative<TRaw> {
+        return wrap(entity instanceof TypedEntity ? entity.raw : entity)
     }
 }
 

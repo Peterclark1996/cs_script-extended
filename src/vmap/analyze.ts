@@ -7,9 +7,19 @@ export interface MapAnalysis {
     sources: string[]
     /** targetname -> set of classnames seen with that name */
     entities: Map<string, Set<string>>
+    /**
+     * targetname -> how many entities share that name.
+     *
+     * Counted per vmap and merged by taking the largest, so a backup copy of a map sitting next
+     * to it does not double every count. A name above 1 means a point_template referencing it
+     * spawns several entities at once.
+     */
+    entityCounts: Map<string, number>
     /** template targetname -> (child entity targetname -> classnames) */
     templates: Map<string, Map<string, Set<string>>>
 }
+
+export const emptyAnalysis = (): MapAnalysis => ({ sources: [], entities: new Map(), entityCounts: new Map(), templates: new Map() })
 
 const entityPropertiesOf = (element: DmxElement): Record<string, unknown> | undefined => {
     const props = element.attributes.entity_properties
@@ -30,11 +40,12 @@ const addEntity = (analysis: MapAnalysis, name: string, classname: string): void
 
 /** Analyze a single parsed vmap buffer. */
 export const analyzeVmap = (buffer: Buffer, source: string, analysis?: MapAnalysis): MapAnalysis => {
-    const result: MapAnalysis = analysis ?? { sources: [], entities: new Map(), templates: new Map() }
+    const result: MapAnalysis = analysis ?? emptyAnalysis()
     result.sources.push(source)
 
     const dmx = parseDmx(buffer)
     const templateElements: { templateName: string; props: Record<string, unknown> }[] = []
+    const localCounts = new Map<string, number>()
 
     for (const element of dmx.elements) {
         const props = entityPropertiesOf(element)
@@ -42,8 +53,15 @@ export const analyzeVmap = (buffer: Buffer, source: string, analysis?: MapAnalys
         const classname = typeof props.classname === "string" ? props.classname : undefined
         if (!classname) continue
         const targetname = typeof props.targetname === "string" ? props.targetname : undefined
-        if (targetname) addEntity(result, targetname, classname)
+        if (targetname) {
+            addEntity(result, targetname, classname)
+            localCounts.set(targetname, (localCounts.get(targetname) ?? 0) + 1)
+        }
         if (classname === "point_template" && targetname) templateElements.push({ templateName: targetname, props })
+    }
+
+    for (const [name, count] of localCounts) {
+        result.entityCounts.set(name, Math.max(result.entityCounts.get(name) ?? 0, count))
     }
 
     for (const { templateName, props } of templateElements) {
@@ -84,7 +102,7 @@ export const analyzeVmap = (buffer: Buffer, source: string, analysis?: MapAnalys
 
 /** Analyze every .vmap file in a folder (non-recursive) into one merged result. */
 export const analyzeMapsFolder = (mapsDir: string): MapAnalysis => {
-    const analysis: MapAnalysis = { sources: [], entities: new Map(), templates: new Map() }
+    const analysis = emptyAnalysis()
     if (!fs.existsSync(mapsDir)) return analysis
     const files = fs
         .readdirSync(mapsDir)

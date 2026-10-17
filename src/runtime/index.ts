@@ -1,6 +1,8 @@
 /// <reference path="../../types/point_script.d.ts" />
 
 export {
+    type BombDefuseEvent,
+    type BombPlantEvent,
     type BulletTraceConfig,
     type BulletTraceResult,
     type EntFireAtNameConfig,
@@ -11,6 +13,8 @@ export {
     type ForceSpawnTemplateParams,
     type GrenadeBounceEvent,
     Instance,
+    type ModifyPlayerDamageEvent,
+    type PlayerDamageEvent,
     type PlayerPawnArg,
     type PlayerTraceConfig,
     type PlayerTraceResult,
@@ -19,19 +23,31 @@ export {
     type SpawnGrenadeProjectileFromWorld,
     type TraceConfig,
     type TraceResult,
-    Vec3
+    Vec3,
+    type WrappedEvent
 } from "./instance.js"
 
 export {
     type AngleInput,
     type AnyEntity,
+    type C4Weapon,
     type ColorInput,
     type FireParams,
+    type GrenadeProjectile,
     type InputValue,
+    type ObserverPawn,
+    type OutputCallbackData,
+    type PlantedC4,
+    type PlayerCamera,
+    type PlayerController,
+    type PlayerPawn,
     type TeleportArgs,
     TypedEntity,
     unwrap,
     type VectorInput,
+    type Weapon,
+    type Wrapped,
+    type WrappedMembers,
     type WrappedNative,
     wrap
 } from "./typed-entity.js"
@@ -80,12 +96,15 @@ export {
     CSWeaponBase,
     CSWeaponData,
     CSWeaponType,
+    CustomCameraMode,
     CustomHudLayout as NativeCustomHudLayout,
+    CustomPlayerCamera,
     Entity,
     PointTemplate
 } from "cs_script/point_script"
 export * from "../generated/entities.js"
 export type {
+    CameraFollowConfig,
     EntityNameArg,
     InputNamesForName,
     InputNamesOf,
@@ -93,6 +112,7 @@ export type {
     NativeClassForClassName,
     OutputNamesOf,
     SpawnedTemplate,
+    SpawnedTemplateChild,
     TemplateName,
     TemplateNameArg,
     WrappedEntityForClass,
