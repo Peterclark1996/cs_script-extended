@@ -723,7 +723,7 @@ export class ExtendedInstance {
             const listing = spawned.map(entity => `${entity.GetClassName()} "${entity.GetEntityName()}"${entity.IsValid() ? "" : " (invalid)"}`).join(", ")
             Native.Msg(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" spawned ${spawned.length}: ${listing}`)
         }
-        const result: Record<string, unknown> & { allEntities: Entity[] } = { allEntities: spawned }
+        const result: Record<string, unknown> & { allEntities: AnyEntity[] } = { allEntities: spawned.map(entity => wrap(entity)) }
         // Spawned names are keyed twice: as they came back, then with the fixup suffix stripped.
         // Doing the exact names first is what keeps a template whose fixup is off working - an
         // entity the map really called "door_1" claims "door_1" before "door_1_37" can strip onto

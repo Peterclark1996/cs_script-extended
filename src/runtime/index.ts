@@ -106,6 +106,7 @@ export * from "../generated/entities.js"
 export type {
     CameraFollowConfig,
     EntityNameArg,
+    EntityNameOfClass,
     InputNamesForName,
     InputNamesOf,
     MapEntityName,

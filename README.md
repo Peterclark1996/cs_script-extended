@@ -61,6 +61,17 @@ const door = Instance.FindEntityByName("my_door")         // knows this is a Fun
 door?.Close()
 ```
 
+`EntityNameOfClass` narrows a parameter to the map's names of one classname, so passing a name of the wrong kind of entity is a compile error:
+
+```ts
+import type { EntityNameOfClass } from "cs_script-extended"
+
+const openDoor = (name: EntityNameOfClass<"func_door">) => Instance.EntFireAtName({ name, input: "Open" })
+
+openDoor("my_door")                                       // ok
+openDoor("my_relay")                                      // error: my_relay is a logic_relay
+```
+
 ### Typed template spawning
 
 `ForceSpawnTemplate` spawns a `point_template` by name. Because the framework has read your map, it knows exactly which entities the template spawns - the result has each entity as a typed, named property:

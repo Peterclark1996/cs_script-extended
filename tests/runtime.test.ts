@@ -238,8 +238,11 @@ describe("Instance wrapper", () => {
         if (!result) return
         expect(Object.keys(result).sort()).toEqual(["allEntities", "child_door", "child_door_37", "child_particle", "child_particle_37"])
         expect(result.allEntities).toHaveLength(3)
+        expect(result.allEntities.every(entity => entity instanceof TypedEntity)).toBe(true)
         const children = result as unknown as { child_particle?: unknown }
         expect(children.child_particle instanceof TypedEntity).toBe(true)
+        // allEntities shares wrappers with the named children
+        expect(result.allEntities).toContain(children.child_particle)
         // origin passed through, angle converted to QAngle
         expect(template.lastSpawnArgs.at(0)).toEqual(new Vec3(5, 5, 5))
         expect(template.lastSpawnArgs.at(1)).toEqual({ pitch: 0, yaw: 90, roll: 0 })

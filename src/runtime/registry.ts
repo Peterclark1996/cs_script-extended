@@ -5,11 +5,10 @@ import type {
     CSPlayerController,
     CSPlayerPawn,
     CustomPlayerCamera,
-    Entity,
     CustomHudLayout as NativeCustomHudLayout,
     PointTemplate
 } from "cs_script/point_script"
-import type { EntityClassNameMap, EntityInputMap, EntityOutputMap } from "../generated/entities.js"
+import type { EntityClassName, EntityClassNameMap, EntityInputMap, EntityOutputMap } from "../generated/entities.js"
 import type { MapRegistry } from "./index.js"
 import type { AnyEntity, Wrapped, WrappedMembers } from "./typed-entity.js"
 
@@ -20,6 +19,12 @@ type RegistryTemplates = MapRegistry extends { templates: infer T } ? T : Record
 export type MapEntityName = keyof RegistryEntities & string
 /** An entity target name: map names are suggested, but any string is allowed. */
 export type EntityNameArg = MapEntityName | (string & {})
+/**
+ * The entity target names from the project's .vmap files whose classname is `C` (pass a union for several classnames).
+ *
+ * A name the vmaps give to entities of different classnames only matches when `C` covers all of them.
+ */
+export type EntityNameOfClass<C extends EntityClassName | (string & {})> = { [N in MapEntityName]: RegistryEntities[N] extends C ? N : never }[MapEntityName]
 
 /** All point_template target names found in the project's .vmap files. */
 export type TemplateName = keyof RegistryTemplates & string
@@ -91,7 +96,7 @@ export type SpawnedTemplateChild<C> = C extends readonly string[] ? { [I in keyo
  */
 export type SpawnedTemplate<T> = (T extends keyof RegistryTemplates
     ? { [K in keyof RegistryTemplates[T]]: SpawnedTemplateChild<RegistryTemplates[T][K]> }
-    : Record<never, never>) & { allEntities: Entity[] }
+    : Record<never, never>) & { allEntities: AnyEntity[] }
 
 /** Valid output names for a typed entity (any string for plain/unknown entities). */
 export type OutputNamesOf<T> = T extends { readonly __entityClass?: infer C } ? ([C] extends [keyof EntityOutputMap] ? EntityOutputMap[C] : string) : string
