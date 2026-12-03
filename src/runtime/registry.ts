@@ -1,9 +1,12 @@
 import type {
     C4,
     CSGrenadeProjectileBase,
+    CSHostage,
+    CSObservablePoint,
     CSPlantedC4,
     CSPlayerController,
     CSPlayerPawn,
+    CSRadarPoint,
     CustomPlayerCamera,
     CustomHudLayout as NativeCustomHudLayout,
     PointTemplate
@@ -43,12 +46,18 @@ export type CameraFollowConfig = Parameters<CustomPlayerCamera["SetFollowConfig"
  * Classnames that cs_script backs with a specialised native class.
  *
  * Wrapped entities of these classes expose that class's methods on top of their FGD inputs,
- * so `FindEntityByClass("custom_hud_layout")` has `SetHasClass`, `FindEntitiesByClass("player")`
+ * so `Entities.FindByClass("custom_hud_layout")` has `SetHasClass`, `Entities.FindByClass("player")`
  * has `GetCustomCamera`, and so on. Only the classnames listed here get the extra methods - anything
  * else still forwards unknown calls to the native entity at runtime, just untyped.
+ *
+ * `info_hostage_spawn` is left out on purpose: the FGD derives it from `hostage_entity`, but whether
+ * the game backs it with `CSHostage` is unconfirmed. Wrong methods here would be runtime TypeErrors.
  */
 export interface NativeClassForClassName {
     custom_hud_layout: NativeCustomHudLayout
+    radar_element: CSRadarPoint
+    observable_element: CSObservablePoint
+    hostage_entity: CSHostage
     player: CSPlayerPawn
     cs_player_controller: CSPlayerController
     point_template: PointTemplate
@@ -60,6 +69,14 @@ export interface NativeClassForClassName {
     molotov_projectile: CSGrenadeProjectileBase
     decoy_projectile: CSGrenadeProjectileBase
 }
+
+/**
+ * An entity classname: FGD classnames are suggested, but any string is allowed.
+ *
+ * Classnames that only exist at runtime (`player`, `planted_c4`, the grenade projectiles) are
+ * suggested too, because the framework knows which native class backs each of them.
+ */
+export type EntityClassArg = EntityClassName | keyof NativeClassForClassName | (string & {})
 
 /** The native-class methods a wrapped entity of the given classname gains, with converted results (TypedEntity's own members win). */
 type NativeMethodsForClass<C> = [C] extends [keyof NativeClassForClassName] ? WrappedMembers<NativeClassForClassName[C]> : Record<never, never>

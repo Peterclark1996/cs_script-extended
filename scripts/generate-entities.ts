@@ -27,6 +27,7 @@ if (!fs.existsSync(rootFgd)) {
 /** Members of the runtime TypedEntity class. FGD inputs with these names are handled natively and skipped. */
 const BASE_MEMBERS = new Set([
     "raw",
+    "FireInput",
     "Input",
     "ConnectOutput",
     "IsValid",

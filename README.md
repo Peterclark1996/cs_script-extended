@@ -6,7 +6,8 @@ A batteries-included TypeScript framework for **cs_script** in Counter-Strike 2 
 - **Every CS2 entity, fully typed** - generated from the game's FGD files, every entity input is a method
 - **Your maps, fully typed** - decodes the `.vmap` files in your `maps/` folder so entity names, template names and template contents autocomplete as you type
 - **`Vec3` / `Euler` math** from [`@s2ze/math`](https://github.com/Source2ZE/cs_script) everywhere instead of plain `{x, y, z}` objects
-- **All of cs_script, current** - Panorama UI, player cameras, grenade spawning, the full bomb lifecycle, player traces and `await`-able delays
+- **A drop-in for `cs_script/point_script`** - `Instance`, `Entities`, `Console`, `GameRules` and every class and enum, under the same names with compatible signatures: switching an existing script over is a change to its import
+- **All of cs_script, current** - entity spawning, game rules and convars, Panorama UI, player cameras, precaching, grenade spawning, the bomb and hostage lifecycles, player traces and `await`-able delays
 
 ## Quick start
 
@@ -24,40 +25,43 @@ Point a `point_script` entity at the built file (`scripts/vscripts/build/main.js
 ## What you get
 
 ```ts
-import { Instance, Vec3 } from "cs_script-extended"
+import { Console, Entities, GameRules, Instance, Vec3 } from "cs_script-extended"
 ```
 
-The extended `Instance` is a drop-in replacement for the native one - everything from `cs_script/point_script` still works, plus:
+`Instance`, `Entities`, `Console` and `GameRules` mirror `cs_script/point_script` method for method,
+and every class and enum it exports is re-exported - so moving an existing script over is a change
+to its import line. On top of that you get:
 
 ### Typed entities from the FGD
 
-`FindEntityByClass` / `FindEntitiesByClass` return real typed objects. Every input the entity supports (from the game's FGD files) is a method - under the hood it's an `EntFireAtTarget` call:
+`Entities.FindByClass` returns real typed objects. Every input the entity supports (from the game's FGD files) is a method - under the hood it's the native `FireInput`:
 
 ```ts
-const relay = Instance.FindEntityByClass("logic_relay")   // LogicRelay | undefined
+const [relay] = Entities.FindByClass("logic_relay")       // LogicRelay[]
 relay?.Trigger()
 relay?.Enable({ delay: 0.5 })                             // every input takes optional { caller, activator, delay }
 
-const door = Instance.FindEntityByClass("func_door")
-door?.Open()
-door?.SetSpeed(400)
+for (const door of Entities.FindByClass("func_door")) {
+    door.Open()
+    door.SetSpeed(400)
+}
 ```
 
 Outputs are typed too - `ConnectOutput` only accepts outputs the entity actually has:
 
 ```ts
-Instance.ConnectOutput(relay, "OnTrigger", () => Instance.Msg("fired!"))
+Entities.ConnectOutput({ target: relay, output: "OnTrigger", callback: () => Console.Log("fired!") })
 relay.ConnectOutput("OnTrigger", () => {})                // also available on the entity itself
 ```
 
 ### Typed entity names from your vmaps
 
-Anywhere an entity name is expected, every name from your `.vmap` files is suggested (any string is still allowed):
+Anywhere an entity name is expected, every name from your `.vmap` files is suggested (any string is still allowed, wildcards included):
 
 ```ts
-Instance.EntFireAtName({ name: "my_door", input: "Open" })
+Entities.FireInput({ name: "my_door", input: "Open" })    // inputs are suggested from the entity's class
 
-const door = Instance.FindEntityByName("my_door")         // knows this is a FuncDoor from the map data
+const [door] = Entities.FindByName("my_door")             // knows this is a FuncDoor from the map data
 door?.Close()
 ```
 
@@ -66,13 +70,22 @@ door?.Close()
 ```ts
 import type { EntityNameOfClass } from "cs_script-extended"
 
-const openDoor = (name: EntityNameOfClass<"func_door">) => Instance.EntFireAtName({ name, input: "Open" })
+const openDoor = (name: EntityNameOfClass<"func_door">) => Entities.FireInput({ name, input: "Open" })
 
 openDoor("my_door")                                       // ok
 openDoor("my_relay")                                      // error: my_relay is a logic_relay
 ```
 
-### Typed template spawning
+### Typed spawning
+
+`Entities.Spawn` creates entities from keyvalues, and the result is typed from the classnames you pass:
+
+```ts
+const [crate] = Entities.Spawn([
+    { classname: "prop_dynamic", targetname: "crate", model: "models/props/crate.vmdl", origin: new Vec3(0, 0, 64), angles: new Euler(0, 90, 0) }
+])
+crate?.SetAnimationNotLooping("open")                    // a PropDynamic
+```
 
 `ForceSpawnTemplate` spawns a `point_template` by name. Because the framework has read your map, it knows exactly which entities the template spawns - the result has each entity as a typed, named property:
 
@@ -85,7 +98,7 @@ const spawned = Instance.ForceSpawnTemplate({
 if (spawned) {
     spawned.my_effect_particle.Start()                    // InfoParticleSystem, typed from the vmap
     spawned.my_effect_sound.StartSound()
-    Instance.Msg(`spawned ${spawned.allEntities.length} entities`)
+    Console.Log(`spawned ${spawned.allEntities.length} entities`)
 }
 ```
 
@@ -123,7 +136,7 @@ pawn.planks = (pawn.planks ?? 0) + 1        // undefined until set, then stored 
 
 There is no ambiguity with inputs because every input is declared in the FGD: `door.Open()` fires
 the `Open` input of a `func_door`, while `door.planks` is a property. For an input the FGD does
-not list, fire it explicitly with `door.Input("Name", value)`.
+not list, fire it explicitly with `door.FireInput({ input: "Name", value })`.
 
 ### Vec3 / Euler everywhere
 
@@ -139,12 +152,20 @@ if (player) {
 
 This holds all the way down. Entities reached through other entities (`controller.GetPlayerPawn()`,
 `pawn.GetCustomCamera()`, `weapon.GetOwner()`), event payloads and trace hits are all wrapped, so
-`camera.GetAbsOrigin()` is a `Vec3` too. The wrapped player types are exported as `PlayerPawn`,
-`PlayerController` and `PlayerCamera` for your own signatures.
+`camera.GetAbsOrigin()` is a `Vec3` too. Vector and angle convars (`Console.GetConvarVector`) come
+back the same way. The wrapped player types are exported as `PlayerPawn`, `PlayerController` and
+`PlayerCamera` for your own signatures.
 
-The one deliberate exception is entity I/O: the `caller` and `activator` handed to a `ConnectOutput`
-or `OnScriptInput` callback are the raw native entities, so `activator instanceof CSPlayerPawn` works
-exactly as it does against the native Instance. Pass one to `Instance.Wrap` when you want the
+Wrapping does not get in the way of `instanceof`: a wrapped entity is an instance of everything its
+native entity is, so the usual cs_script narrowing works unchanged:
+
+```ts
+const [prop] = Entities.FindByName("mdlchange.prop_dyn")
+if (prop instanceof BaseModelEntity) prop.SetModelScale(2)
+```
+
+The `caller` and `activator` handed to a `ConnectOutput` or `OnScriptInput` callback are the raw
+native entities, exactly as cs_script delivers them. Pass one to `Instance.Wrap` when you want the
 framework's helpers on it.
 
 ### Custom HUD (Panorama UI)
@@ -153,7 +174,7 @@ framework's helpers on it.
 like any other entity, with the layout methods included:
 
 ```ts
-const layout = Instance.FindEntityByName("welcome_layout")   // typed as a custom_hud_layout
+const [layout] = Entities.FindByName("welcome_layout")      // typed as a custom_hud_layout
 layout?.SetHasClassForPlayer(0, "dialog", "Dismissed", false)
 layout?.SetDialogVariableString("dialog", "score", "1200")
 layout?.SetInputCaptureEnabled(0, true)                      // cursor mode + clickable panels
@@ -182,23 +203,27 @@ More in [docs/camera.md](docs/camera.md).
 
 ### The rest of cs_script
 
-Grenade spawning, the bomb lifecycle, player traces, move types and `await`-able delays are all
-wrapped the same way:
+Match state, convars, grenade spawning, the bomb and hostage lifecycles, player traces, precaching
+and `await`-able delays are all covered the same way:
 
 ```ts
 await Instance.Delay(3)
 
+GameRules.TerminateRound(CSRoundEndReason.CTS_WIN, 5)
+Console.SetConvar("sv_infinite_ammo", 1)
+
 Instance.SpawnGrenadeProjectile({ type: CSGrenadeType.SMOKE, position: new Vec3(0, 0, 128) })
 
-Instance.OnBombPlant(({ plantedC4 }) => Instance.Msg(plantedC4.IsBombsiteA()))
-Instance.OnGrenadeBounce(({ normal }) => Instance.Msg(normal.scale(10)))   // normal is a Vec3
+Instance.OnBombPlant(({ plantedC4 }) => Console.Log(plantedC4.IsBombsiteA()))
+Instance.OnHostageRescue(({ hostage }) => Console.Log(hostage.GetRescuer()?.GetPlayerController()?.GetPlayerName()))
+Instance.OnGrenadeBounce(({ normal }) => Console.Log(normal.scale(10)))   // normal is a Vec3
 
-const player = Instance.FindEntityByClass("player")
-if (player) Instance.Msg(Instance.TracePlayer({ start: destination, player }).startedInSolid)
+const [player] = Entities.FindByClass("player")
+if (player) Console.Log(Instance.TracePlayer({ start: destination, player }).startedInSolid)
 ```
 
-See [docs/gameplay-apis.md](docs/gameplay-apis.md), which also lists the handful of Valve signature
-changes to watch for when upgrading.
+See [docs/gameplay-apis.md](docs/gameplay-apis.md), which also has a migration table for each
+cs_script update.
 
 ### Escape hatches
 
@@ -206,6 +231,8 @@ Nothing is taken away:
 
 ```ts
 Instance.native                 // the untouched native cs_script Instance
+Entities.native                 // ...Entities
+Console.native                  // ...Console (GameRules has nothing to convert, so it is the native object)
 someTypedEntity.raw             // the untouched native Entity
 someTypedEntity.Input("AnyInputName", value, { delay: 1 })   // fire inputs dynamically
 ```
@@ -216,7 +243,7 @@ someTypedEntity.Input("AnyInputName", value, { delay: 1 })   // fire inputs dyna
 | --- | --- |
 | [docs/custom-hud.md](docs/custom-hud.md) | Panorama UI: layout files, the `custom_hud_layout` entity, classes, dialog variables, clicks and input capture |
 | [docs/camera.md](docs/camera.md) | Player cameras: taking over the view, smooth movement, and recipes for cutscenes and third person |
-| [docs/gameplay-apis.md](docs/gameplay-apis.md) | Delays, move types, player traces, grenades, the bomb lifecycle, weapon events, and a migration table |
+| [docs/gameplay-apis.md](docs/gameplay-apis.md) | Delays, game rules, convars, precaching, move types, player traces, grenades, the bomb and hostages, radar and spectating, and migration tables |
 
 ## Commands
 
@@ -231,7 +258,7 @@ Options: `--maps <dir>` (default `./maps`), `--out <file>` (default `./scripts/v
 
 ## How it works
 
-- **FGD → types**: `scripts/generate-entities.ts` parses `csgo.fgd` (and everything it includes) from your CS2 install and generates one interface per entity class - inputs become methods, outputs become a typed union. These are compile-time only; at runtime a tiny `Proxy` turns unknown method calls into `EntFireAtTarget`, so the shipped bundle stays small.
+- **FGD → types**: `scripts/generate-entities.ts` parses `csgo.fgd` (and everything it includes) from your CS2 install and generates one interface per entity class - inputs become methods, outputs become a typed union. These are compile-time only; at runtime a tiny `Proxy` turns unknown method calls into the native `FireInput`, so the shipped bundle stays small.
 - **vmap → types**: `.vmap` files are Valve binary DMX (`dmx encoding binary 9 format vmap`). The framework decodes them directly (50MB maps parse in ~200ms), extracts every entity's `targetname`/`classname` and resolves `point_template` `Template01..64` references, then writes `scripts/vscripts/maps.generated.d.ts`, which plugs into the framework's types via declaration merging.
 - **Bundling**: plain rollup with `@rollup/plugin-typescript`, `cs_script/point_script` marked external - the same proven setup used by hand-rolled cs_script projects.
 

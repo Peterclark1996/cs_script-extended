@@ -5,7 +5,7 @@ through it, while their pawn stays exactly where it was. Cutscenes, security-cam
 top-down views and third-person modes are all the same trick.
 
 > Valve marks this API **experimental** - it may change in a future CS2 update. The older
-> `GetCamera()` / `CSPlayerCamera` API is deprecated and will be removed; see
+> `GetCamera()` / `CSPlayerCamera` API was removed in the November 2026 update; see
 > [Migrating from CSPlayerCamera](#migrating-from-csplayercamera).
 
 ## Getting a camera
@@ -161,4 +161,4 @@ will not do it for you if the pawn survives.
 | `camera.SetIsControllingAngles(false)` | `camera.SetMode(CustomCameraMode.CONTROLLED_POSITION)` |
 | Parent the camera to the pawn for third person | `camera.SetFollowConfig({ followEntity: pawn, ... })` then `FOLLOW_POSITION` |
 
-The deprecated `CSPlayerCamera` class is still re-exported while Valve keeps it in the API.
+`GetCamera()` and `CSPlayerCamera` no longer exist in cs_script, so the framework no longer exports them either.

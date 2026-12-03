@@ -73,19 +73,19 @@ export default targets.map(({ input, output }) => ({
 }))
 `
 
-const SAMPLE_SCRIPT = `import { Instance } from "cs_script-extended"
+const SAMPLE_SCRIPT = `import { Console, Instance } from "cs_script-extended"
 
-// The extended Instance is a drop-in replacement for the native one:
-// everything from "cs_script/point_script" works, plus:
+// cs_script-extended mirrors "cs_script/point_script": Instance, Entities, Console and GameRules
+// work exactly as they do there, plus:
 //   - entity/template names from your .vmap files are suggested as you type
-//   - Instance.FindEntityByClass("logic_relay") returns a LogicRelay with all inputs as methods
+//   - Entities.FindByClass("logic_relay") returns LogicRelay entities with all inputs as methods
 //   - Instance.ForceSpawnTemplate({ template: "..." }) spawns point_templates with typed results
 //   - vectors/angles use Vec3/Euler from @s2ze/math
 
-Instance.Msg("Hello from cs_script-extended!")
+Console.Log("Hello from cs_script-extended!")
 
 Instance.OnRoundStart(() => {
-    Instance.Msg("Round started!")
+    Console.Log("Round started!")
 })
 `
 

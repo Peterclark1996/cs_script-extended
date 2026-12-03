@@ -64,7 +64,13 @@ export class FakeEntity extends StubEntity {
     Kill() {
         fired.push({ input: "__nativeKill", target: this })
     }
+    FireInput(config: Omit<FireRecord, "target" | "name">) {
+        fired.push({ target: this, ...config })
+    }
 }
+
+/** Stands in for the native `BaseModelEntity` class: a fake entity that `instanceof BaseModelEntity` accepts. */
+export class StubBaseModelEntity extends FakeEntity {}
 
 /**
  * Present a test fake as a native Entity. The runtime only ever calls the methods
@@ -85,11 +91,15 @@ export class FakePointTemplate extends FakeEntity {
 export class FakePlayerPawn extends FakeEntity {
     readonly camera = new FakeEntity("camera", "custom_player_camera")
     readonly weapons = [new FakeEntity("ak", "weapon_ak47"), new FakeEntity("knife", "weapon_knife")]
+    hostage: FakeEntity | undefined
     GetCustomCamera() {
         return this.camera
     }
     GetWeapons() {
         return this.weapons
+    }
+    GetHostage() {
+        return this.hostage
     }
     GetEyeAngles() {
         return { pitch: 1, yaw: 2, roll: 3 }
@@ -118,6 +128,8 @@ export const entities: FakeEntity[] = []
 export const controllers: FakeEntity[] = []
 /** What the fake traces report as hit; reset between tests. */
 export const traceState: { hitEntity: FakeEntity | undefined } = { hitEntity: undefined }
+/** The values the fake `Console.GetConvar...` calls report, by convar name; reset between tests. */
+export const convars = new Map<string, unknown>()
 
 /** Callbacks registered through the fake `On...` event hooks, so tests can fire them. */
 export const eventHandlers: Record<string, ((event: never) => void)[]> = {}
@@ -133,27 +145,26 @@ export const emit = <T>(event: string, payload: T): void => {
     for (const callback of eventHandlers[event] ?? []) (callback as unknown as (event: T) => void)(payload)
 }
 
+/** A fake `On...` hook that records its callback under the hook's own name, for `emit`. */
+const hook = (event: string) => (callback: (event: never) => void) => registerHandler(event, callback)
+
+const HOOKS = [
+    "OnBotControl",
+    "OnCustomHudClicked",
+    "OnGrenadeBounce",
+    "OnHostageKill",
+    "OnHostagePickUpAbort",
+    "OnPlayerJump",
+    "OnPlayerKill",
+    "OnPlayerTeamChanged"
+] as const
+
 export const fakeNative = {
-    Msg: (_text: unknown) => {},
+    ...(Object.fromEntries(HOOKS.map(event => [event, hook(event)])) as Record<(typeof HOOKS)[number], ReturnType<typeof hook>>),
     Delay: (delay: number) => {
         fired.push({ input: "__delay", value: delay })
         return Promise.resolve()
     },
-    EntFireAtTarget: (config: FireRecord) => {
-        fired.push(config)
-    },
-    EntFireAtName: (config: FireRecord) => {
-        fired.push(config)
-    },
-    ConnectOutput: (target: unknown, output: string, callback: (event: never) => void) => {
-        fired.push({ input: `__connect:${output}`, target })
-        registerHandler(`output:${output}`, callback)
-        return 42
-    },
-    FindEntityByName: (name: string) => entities.find(entity => entity.GetEntityName() === name),
-    FindEntitiesByName: (name: string) => entities.filter(entity => entity.GetEntityName() === name),
-    FindEntityByClass: (classname: string) => entities.find(entity => entity.GetClassName() === classname),
-    FindEntitiesByClass: (classname: string) => entities.filter(entity => entity.GetClassName() === classname),
     GetPlayerController: (slot: number) => controllers[slot],
     GetAllPlayerControllers: () => controllers,
     IsDedicatedServer: () => true,
@@ -172,8 +183,43 @@ export const fakeNative = {
         fired.push({ input: "__spawnGrenade", value: config })
         return new FakeEntity("grenade", "hegrenade_projectile")
     },
-    OnGrenadeBounce: (callback: (event: never) => void) => registerHandler("OnGrenadeBounce", callback),
-    OnPlayerJump: (callback: (event: never) => void) => registerHandler("OnPlayerJump", callback),
-    OnPlayerKill: (callback: (event: never) => void) => registerHandler("OnPlayerKill", callback),
-    OnCustomHudClicked: (callback: (event: never) => void) => registerHandler("OnCustomHudClicked", callback)
+    Precache: (config: unknown) => {
+        fired.push({ input: "__precache", value: config })
+        return { IsLoadedForAll: () => true }
+    }
+}
+
+export const fakeEntities = {
+    FindByName: (name: string) => entities.filter(entity => entity.GetEntityName() === name),
+    FindByClass: (classname: string) => entities.filter(entity => entity.GetClassName() === classname),
+    FireInput: (config: FireRecord) => {
+        fired.push(config)
+    },
+    ConnectOutput: (config: { target: unknown; output: string; callback: (event: never) => void }) => {
+        fired.push({ input: `__connect:${config.output}`, target: config.target })
+        registerHandler(`output:${config.output}`, config.callback)
+        return 42
+    },
+    DisconnectOutput: (connectionId: number) => {
+        fired.push({ input: "__disconnect", value: connectionId })
+    },
+    Spawn: (configs: { classname: string; targetname?: string }[]) => {
+        fired.push({ input: "__spawn", value: configs })
+        return configs.map(config => new FakeEntity(config.targetname ?? "", config.classname))
+    }
+}
+
+export const fakeConsole = {
+    Log: (text: unknown) => {
+        fired.push({ input: "__log", value: text })
+    },
+    GetConvarVector: (name: string) => convars.get(name),
+    GetConvarQAngle: (name: string) => convars.get(name),
+    ServerCommand: (command: string) => {
+        fired.push({ input: "__serverCommand", value: command })
+    }
+}
+
+export const fakeGameRules = {
+    IsWarmupPeriod: () => true
 }

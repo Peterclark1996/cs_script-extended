@@ -2,6 +2,7 @@ import { Euler, Vec3 } from "@s2ze/math"
 import type {
     C4,
     CSGrenadeProjectileBase,
+    CSHostage,
     CSMoveType,
     CSObserverPawn,
     CSPlantedC4,
@@ -14,7 +15,7 @@ import type {
     InputValue as NativeInputValue,
     QAngle
 } from "cs_script/point_script"
-import { Instance as Native, Entity as NativeEntity } from "cs_script/point_script"
+import { Entities as NativeEntities, Entity as NativeEntity } from "cs_script/point_script"
 import { entityInputs } from "../generated/inputs.js"
 import type { InputNamesOf, OutputNamesOf } from "./registry.js"
 
@@ -33,6 +34,12 @@ export interface FireParams {
     delay?: number
 }
 
+/** What `entity.FireInput` takes: the input, an optional value, and the usual `caller` / `activator` / `delay` extras. */
+export interface EntityFireInputConfig<T = TypedEntity> extends FireParams {
+    input: InputNamesOf<T> | (string & {})
+    value?: InputValue
+}
+
 const FIRE_PARAM_KEYS = new Set(["caller", "activator", "delay"])
 
 export const isFireParams = (value: unknown): value is FireParams => {
@@ -47,6 +54,9 @@ export function unwrap<T extends Entity>(entity: T | TypedEntity<T> | undefined)
 export function unwrap<T extends Entity>(entity: T | TypedEntity<T> | undefined): T | undefined {
     return entity instanceof TypedEntity ? entity.raw : entity
 }
+
+/** Get the native entity out of a wrapper-or-entity value whose static type is a type parameter. */
+export const toRawEntity = (target: Entity | TypedEntity): Entity => (target instanceof TypedEntity ? target.raw : target)
 
 const isAngleObject = (value: unknown): value is QAngle => typeof value === "object" && value !== null && "pitch" in value && "yaw" in value && "roll" in value
 
@@ -110,7 +120,9 @@ export const wrapOutputData = (data: { value?: NativeInputValue; caller?: Entity
     activator: data.activator
 })
 
-export const toQAngle = (angle: AngleInput | undefined): QAngle | undefined => {
+export function toQAngle(angle: AngleInput): QAngle
+export function toQAngle(angle: AngleInput | undefined): QAngle | undefined
+export function toQAngle(angle: AngleInput | undefined): QAngle | undefined {
     if (angle === undefined) return undefined
     if (typeof angle === "string") {
         const [pitch = 0, yaw = 0, roll = 0] = angle.split(/\s+/).map(Number)
@@ -131,12 +143,15 @@ export interface TeleportArgs {
     angularVelocity?: VectorInput
 }
 
+/** Every wrapper `wrap` has handed out. This is what `instanceof TypedEntity` consults (see below). */
+const wrappers = new WeakSet<object>()
+
 /**
  * The runtime wrapper around a native cs_script Entity.
  *
  * All vector/angle results come back as `Vec3`/`Euler` from `@s2ze/math`.
  * Any method that is not defined here (or on the underlying native entity)
- * is treated as an entity input and fired via `EntFireAtTarget` - the
+ * is treated as an entity input and fired via the native `FireInput` - the
  * generated FGD types describe exactly which inputs each entity class has.
  */
 export class TypedEntity<TRaw extends Entity = Entity> {
@@ -146,21 +161,34 @@ export class TypedEntity<TRaw extends Entity = Entity> {
         this.raw = raw
     }
 
-    /** Fire an arbitrary input on this entity via the I/O system. The FGD's inputs for this class are suggested. */
-    Input(input: InputNamesOf<this> | (string & {}), value?: InputValue, params?: FireParams): void {
-        Native.EntFireAtTarget({
-            target: this.raw,
-            input,
-            value: toNativeInputValue(value),
-            caller: unwrap(params?.caller),
-            activator: unwrap(params?.activator),
-            delay: params?.delay
+    /**
+     * A wrapper reports the raw entity's prototype chain, so `wrapped instanceof BaseModelEntity` holds
+     * exactly as it does for the raw entity. That leaves `instanceof TypedEntity` to be answered here.
+     */
+    static [Symbol.hasInstance](value: unknown): boolean {
+        if (typeof value !== "object" || value === null) return false
+        return wrappers.has(value) || Function.prototype[Symbol.hasInstance].call(TypedEntity, value)
+    }
+
+    /** Fire an input on this entity (native `FireInput`). The FGD's inputs for this class are suggested. */
+    FireInput(config: EntityFireInputConfig<this>): void {
+        this.raw.FireInput({
+            input: config.input,
+            value: toNativeInputValue(config.value),
+            caller: unwrap(config.caller),
+            activator: unwrap(config.activator),
+            delay: config.delay
         })
     }
 
-    /** Connect one of this entity's outputs to a callback. Returns a connection id for `Instance.DisconnectOutput`. */
+    /** `FireInput` with positional arguments: `door.Input("SetSpeed", 400, { delay: 1 })`. The FGD's inputs for this class are suggested. */
+    Input(input: InputNamesOf<this> | (string & {}), value?: InputValue, params?: FireParams): void {
+        this.FireInput({ input, value, caller: params?.caller, activator: params?.activator, delay: params?.delay })
+    }
+
+    /** Connect one of this entity's outputs to a callback. Returns a connection id for `Entities.DisconnectOutput`. */
     ConnectOutput(output: OutputNamesOf<this>, callback: (inputData: OutputCallbackData) => void): number | undefined {
-        return Native.ConnectOutput(this.raw, output as string, data => callback(wrapOutputData(data)))
+        return NativeEntities.ConnectOutput({ target: this.raw, output: output as string, callback: data => callback(wrapOutputData(data)) })
     }
 
     IsValid(): boolean {
@@ -377,15 +405,17 @@ export type Wrapped<T> = T extends CSPlayerPawn
                 ? GrenadeProjectile
                 : T extends CSPlantedC4
                   ? PlantedC4
-                  : T extends Entity
-                    ? WrappedNative<T>
-                    : T extends QAngle
-                      ? Euler
-                      : T extends VectorInput
-                        ? Vec3
-                        : T extends readonly (infer Item)[]
-                          ? Wrapped<Item>[]
-                          : T
+                  : T extends CSHostage
+                    ? Hostage
+                    : T extends Entity
+                      ? WrappedNative<T>
+                      : T extends QAngle
+                        ? Euler
+                        : T extends VectorInput
+                          ? Vec3
+                          : T extends readonly (infer Item)[]
+                            ? Wrapped<Item>[]
+                            : T
 
 /** A native method with its result converted (see `Wrapped`); anything that is not a method is left alone. */
 export type WrappedMember<T> = T extends (...args: infer Args) => infer Result ? (...args: Args) => Wrapped<Result> : T
@@ -423,6 +453,8 @@ export interface C4Weapon extends TypedEntity<C4>, WrappedMembers<C4> {}
 export interface GrenadeProjectile extends TypedEntity<CSGrenadeProjectileBase>, WrappedMembers<CSGrenadeProjectileBase> {}
 /** A wrapped planted bomb: what the bomb events hand you. */
 export interface PlantedC4 extends TypedEntity<CSPlantedC4>, WrappedMembers<CSPlantedC4> {}
+/** A wrapped hostage: what the hostage events and `pawn.GetHostage()` hand you. */
+export interface Hostage extends TypedEntity<CSHostage>, WrappedMembers<CSHostage> {}
 
 /**
  * Wrappers must still be accepted anywhere the native class is expected, so a wrapped pawn can
@@ -435,6 +467,7 @@ export type _WrappedCameraIsAssignableToNative = AssertTrue<PlayerCamera extends
 export type _WrappedWeaponIsAssignableToNative = AssertTrue<Weapon extends CSWeaponBase ? true : false>
 export type _WrappedProjectileIsAssignableToNative = AssertTrue<GrenadeProjectile extends CSGrenadeProjectileBase ? true : false>
 export type _WrappedPlantedC4IsAssignableToNative = AssertTrue<PlantedC4 extends CSPlantedC4 ? true : false>
+export type _WrappedHostageIsAssignableToNative = AssertTrue<Hostage extends CSHostage ? true : false>
 
 /**
  * A TypedEntity with no compile-time class information.
@@ -507,6 +540,11 @@ const proxyHandler: ProxyHandler<TypedEntity> = {
     deleteProperty(target, prop) {
         if (prop in target) return false
         return delete (target.raw as unknown as Record<PropertyKey, unknown>)[prop]
+    },
+    // A wrapper is an instance of whatever its raw entity is, so the `instanceof` checks cs_script
+    // code leans on (`ent instanceof BaseModelEntity`) give the same answer for a wrapper.
+    getPrototypeOf(target) {
+        return Object.getPrototypeOf(target.raw)
     }
 }
 
@@ -522,5 +560,17 @@ export const wrap = <TRaw extends Entity>(raw: TRaw): WrappedNative<TRaw> => {
     // The Proxy forwards every member the native entity has, which is exactly what WrappedNative describes.
     const proxy = new Proxy(new TypedEntity(raw), proxyHandler) as WrappedNative<TRaw>
     wrapperCache.set(raw, proxy)
+    wrappers.add(proxy)
     return proxy
 }
+
+/** Wrap an entity that may be absent. */
+export const wrapOptional = <T extends Entity>(entity: T | undefined): WrappedNative<T> | undefined => (entity ? wrap(entity) : undefined)
+
+/**
+ * Wrap an entity as the class the registry says it is.
+ *
+ * The target type is always a conditional type over a type parameter, which TypeScript cannot
+ * relate to the wrapper's declared type, so the cast is confined to this one helper.
+ */
+export const wrapAs = <T>(entity: Entity): T => wrap(entity) as unknown as T

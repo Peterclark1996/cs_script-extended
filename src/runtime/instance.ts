@@ -4,28 +4,30 @@ import type {
     CSGrenadeType,
     CSHitGroup,
     CSPlayerPawn,
+    CSPrecache,
     CSRoundEndReason,
+    CSTeamMoneyReason,
     CSWeaponAttackType,
     Entity,
-    ModfiyPlayerDamageResult,
     BombDefuseEvent as NativeBombDefuseEvent,
     BombPlantEvent as NativeBombPlantEvent,
     BulletTraceResult as NativeBulletTraceResult,
     GrenadeBounceEvent as NativeGrenadeBounceEvent,
     ModifyPlayerDamageEvent as NativeModifyPlayerDamageEvent,
+    ModfiyPlayerDamageResult as NativeModifyPlayerDamageResult,
     PlayerDamageEvent as NativePlayerDamageEvent,
     PlayerTraceResult as NativePlayerTraceResult,
     SpawnGrenadeProjectileConfig as NativeSpawnGrenadeProjectileConfig,
     TraceResult as NativeTraceResult,
     PointTemplate
 } from "cs_script/point_script"
-import { Instance as Native } from "cs_script/point_script"
-import type { EntityClassName } from "../generated/entities.js"
+import { Instance as Native, Entities as NativeEntities, GameRules as NativeGameRules } from "cs_script/point_script"
+import { Console } from "./console.js"
+import { Entities, type FireInputConfig } from "./entities.js"
 import type {
+    EntityClassArg,
     EntityNameArg,
-    InputNamesForName,
     InputNamesOf,
-    NativeClassForClassName,
     OutputNamesOf,
     SpawnedTemplate,
     TemplateNameArg,
@@ -37,6 +39,7 @@ import {
     type AnyEntity,
     type FireParams,
     type GrenadeProjectile,
+    type Hostage,
     type InputValue,
     type OutputCallbackData,
     type PlantedC4,
@@ -45,29 +48,21 @@ import {
     TypedEntity,
     toNativeInputValue,
     toQAngle,
+    toRawEntity,
     unwrap,
     type VectorInput,
     type Weapon,
     type Wrapped,
     type WrappedNative,
     wrap,
-    wrapOutputData
+    wrapAs,
+    wrapOptional
 } from "./typed-entity.js"
 
-/**
- * An entity classname: FGD classnames are suggested, but any string is allowed.
- *
- * Classnames that only exist at runtime (`player`, `planted_c4`, the grenade projectiles) are
- * suggested too, because the framework knows which native class backs each of them.
- */
-export type EntityClassArg = EntityClassName | keyof NativeClassForClassName | (string & {})
+/** @deprecated Valve moved `Instance.EntFireAtName` to `Entities.FireInput`; this is the same config as `FireInputConfig`. */
+export type EntFireAtNameConfig<N extends EntityNameArg> = FireInputConfig<N>
 
-export interface EntFireAtNameConfig<N extends EntityNameArg> extends FireParams {
-    name: N
-    input: InputNamesForName<N> | (string & {})
-    value?: InputValue
-}
-
+/** @deprecated Valve moved `Instance.EntFireAtTarget` to `entity.FireInput`. */
 export interface EntFireAtTargetConfig<T extends Entity | TypedEntity> extends FireParams {
     target: T
     input: InputNamesOf<T> | (string & {})
@@ -77,7 +72,7 @@ export interface EntFireAtTargetConfig<T extends Entity | TypedEntity> extends F
 export interface TraceConfig {
     start: VectorInput
     end: VectorInput
-    /** Specify entities to not trace against. */
+    /** Specify entities to not trace against. 0, 1 or 2 entities is equally fast; 3 or more is slower. */
     ignoreEntity?: Entity | TypedEntity | (Entity | TypedEntity)[]
     ignorePlayers?: boolean
     /** Trace against hitboxes instead of the larger collision shape for entities with hitboxes (eg. players). */
@@ -96,7 +91,7 @@ export interface TraceResult {
 
 /**
  * A player pawn: the native `CSPlayerPawn`, or any wrapper around one -
- * `Instance.Wrap(pawn)` and `Instance.FindEntitiesByClass("player")` both qualify.
+ * `Instance.Wrap(pawn)` and `Entities.FindByClass("player")` both qualify.
  */
 export type PlayerPawnArg = CSPlayerPawn | TypedEntity<CSPlayerPawn> | WrappedEntityForClass<"player">
 
@@ -150,6 +145,9 @@ export type PlayerDamageEvent = WrappedEvent<NativePlayerDamageEvent>
 export type BombPlantEvent = WrappedEvent<NativeBombPlantEvent>
 export type BombDefuseEvent = WrappedEvent<NativeBombDefuseEvent>
 
+/** What an `OnModifyPlayerDamage` callback may return: `{ damage }`, `{ damageFlags }`, `{ abort: true }`... */
+export type ModifyPlayerDamageResult = NativeModifyPlayerDamageResult
+
 export interface GrenadeBounceEvent {
     projectile: GrenadeProjectile
     hitEntity: AnyEntity
@@ -190,6 +188,14 @@ export interface SpawnGrenadeProjectileFromWorld extends SpawnGrenadeProjectileC
 
 export type SpawnGrenadeProjectileConfig = SpawnGrenadeProjectileFromPlayer | SpawnGrenadeProjectileFromWorld
 
+/** What `Instance.Precache` takes. */
+export interface PrecacheConfig {
+    /** `.vmdl`, `.vpcf`, `.vmat` and `.vsnd` resources. */
+    resources?: string[]
+    /** Entity class names (or subclass names) whose resources to load. */
+    entities?: EntityClassArg[]
+}
+
 export interface ForceSpawnTemplateParams<T extends TemplateNameArg> {
     /** The targetname of a point_template in the map. */
     template: T
@@ -199,8 +205,21 @@ export interface ForceSpawnTemplateParams<T extends TemplateNameArg> {
     debug?: boolean
 }
 
-/** Wrap an entity that may be absent. */
-const wrapOptional = <T extends Entity>(entity: T | undefined): WrappedNative<T> | undefined => (entity ? wrap(entity) : undefined)
+// Valve's names for the types above, so code written against "cs_script/point_script" keeps
+// compiling when its import is switched over.
+
+/** Valve's name for {@link TraceConfig}. */
+export type BaseTraceConfig = TraceConfig
+/** Valve's name for {@link BulletTraceConfig}. */
+export type BulletTrace = BulletTraceConfig
+/** Valve's name for {@link PlayerTraceConfig}. */
+export type PlayerTrace = PlayerTraceConfig
+/** Valve's name for {@link SpawnGrenadeProjectileFromPlayer}. */
+export type SpawnGrenadeProjectileConfigWithOwner = SpawnGrenadeProjectileFromPlayer
+/** Valve's name for {@link SpawnGrenadeProjectileFromWorld}. */
+export type SpawnGrenadeProjectileConfigWithoutOwner = SpawnGrenadeProjectileFromWorld
+/** Valve's (misspelled) name for {@link ModifyPlayerDamageResult}. */
+export type ModfiyPlayerDamageResult = ModifyPlayerDamageResult
 
 /**
  * Convert a damage event: the fields are named one by one rather than spread, because the game
@@ -245,17 +264,6 @@ const convertBulletResult = (result: NativeBulletTraceResult): BulletTraceResult
 })
 
 /**
- * Wrap an entity as the class the registry says it is.
- *
- * The target type is always a conditional type over a type parameter, which TypeScript cannot
- * relate to the wrapper's declared type, so the cast is confined to this one helper.
- */
-const wrapAs = <T>(entity: Entity): T => wrap(entity) as unknown as T
-
-/** Get the native entity out of a wrapper-or-entity value whose static type is a type parameter. */
-const toRawEntity = (target: Entity | TypedEntity): Entity => (target instanceof TypedEntity ? target.raw : target)
-
-/**
  * Get the native pawn out of a PlayerPawnArg. A wrapper only knows it holds some Entity, so the
  * pawn type is asserted here - PlayerPawnArg already restricts callers to pawn-shaped values.
  */
@@ -288,9 +296,12 @@ const stripTemplateSuffix = (name: string): string => {
  *
  * A drop-in replacement for `import { Instance } from "cs_script/point_script"` that adds:
  *  - `Vec3` / `Euler` from `@s2ze/math` for all vector/angle results
- *  - typed entity classes generated from the CS2 FGD (every input is a method)
- *  - entity/template names typed from your actual .vmap files
+ *  - wrapped, typed entities in every event payload and lookup result
  *  - `ForceSpawnTemplate` for spawning point_templates with typed results
+ *
+ * Finding and wiring up entities lives on `Entities`, logging and convars on `Console`, and match
+ * state on `GameRules` - exactly where cs_script puts them. The methods Valve moved off `Instance`
+ * are still here, deprecated, and forward to their new homes.
  *
  * The unmodified native instance is available as `Instance.native`.
  */
@@ -300,10 +311,6 @@ export class ExtendedInstance {
 
     // ------------------------------------------------------------------ debug
 
-    /** Log a message to the console. */
-    Msg(text: unknown): void {
-        Native.Msg(text)
-    }
     /** Print some text to the game window. Only works in dev environments. */
     DebugScreenText(config: { text: unknown; x: number; y: number; duration?: number; color?: ColorArg }): void {
         Native.DebugScreenText(config)
@@ -323,15 +330,19 @@ export class ExtendedInstance {
 
     // ------------------------------------------------------------- lifecycle
 
-    /** Called in Tools mode when the script is reloaded due to changes. */
+    /**
+     * Called in Tools mode when the script is reloaded due to changes.
+     * The before callback will be invoked before pre-load teardown.
+     * The after callback will be invoked after the new script is evaluated and will be passed the return value of the before callback.
+     */
     OnScriptReload<T>(config: { before?: () => T; after?: (memory: T) => void }): void {
         Native.OnScriptReload(config)
     }
-    /** Writes save data associated with this workshop addon. */
+    /** Writes save data associated with this workshop addon. Synchronously writes to disk every time it is called. */
     SetSaveData(data: string): void {
         Native.SetSaveData(data)
     }
-    /** Retrieves the save data associated with this workshop addon. */
+    /** Retrieves the save data associated with this workshop addon. Synchronously reads from disk the first time it is called. */
     GetSaveData(): string {
         return Native.GetSaveData()
     }
@@ -348,7 +359,7 @@ export class ExtendedInstance {
      * ```ts
      * Instance.OnRoundStart(async () => {
      *     await Instance.Delay(3)
-     *     Instance.Msg("three seconds into the round")
+     *     Console.Log("three seconds into the round")
      * })
      * ```
      */
@@ -388,6 +399,14 @@ export class ExtendedInstance {
     /** Called when a player respawns, changes team, or is placed back at spawn due to a round restart. */
     OnPlayerReset(callback: (event: { player: PlayerPawn }) => void): void {
         Native.OnPlayerReset(event => callback({ player: wrap(event.player) }))
+    }
+    /** Called when a player takes or releases control of a bot. */
+    OnBotControl(callback: (event: { controller: PlayerController }) => void): void {
+        Native.OnBotControl(event => callback({ controller: wrap(event.controller) }))
+    }
+    /** Called when a player changes team. */
+    OnPlayerTeamChanged(callback: (event: { player: PlayerPawn; oldTeam: number }) => void): void {
+        Native.OnPlayerTeamChanged(event => callback({ player: wrap(event.player), oldTeam: event.oldTeam }))
     }
     /** Called when a new round begins. */
     OnRoundStart(callback: () => void): void {
@@ -429,16 +448,44 @@ export class ExtendedInstance {
     OnBombExplode(callback: (event: { plantedC4: PlantedC4 }) => void): void {
         Native.OnBombExplode(event => callback({ plantedC4: wrap(event.plantedC4) }))
     }
-    /** Called immediately before a CSPlayerPawn takes damage to armor and health. */
+    /** Called when a player starts picking up a hostage. */
+    OnHostagePickUpStart(callback: (event: { hostage: Hostage }) => void): void {
+        Native.OnHostagePickUpStart(event => callback({ hostage: wrap(event.hostage) }))
+    }
+    /** Called when a player aborts picking up a hostage. */
+    OnHostagePickUpAbort(callback: (event: { hostage: Hostage; player: PlayerPawn }) => void): void {
+        Native.OnHostagePickUpAbort(event => callback({ hostage: wrap(event.hostage), player: wrap(event.player) }))
+    }
+    /** Called when a player finishes picking up a hostage. */
+    OnHostagePickUp(callback: (event: { hostage: Hostage }) => void): void {
+        Native.OnHostagePickUp(event => callback({ hostage: wrap(event.hostage) }))
+    }
+    /** Called when a carried hostage is dropped without being rescued. */
+    OnHostageDrop(callback: (event: { hostage: Hostage; dropper: PlayerPawn }) => void): void {
+        Native.OnHostageDrop(event => callback({ hostage: wrap(event.hostage), dropper: wrap(event.dropper) }))
+    }
+    /** Called when a hostage reaches a rescue zone. */
+    OnHostageRescue(callback: (event: { hostage: Hostage }) => void): void {
+        Native.OnHostageRescue(event => callback({ hostage: wrap(event.hostage) }))
+    }
+    /** Called when a hostage is killed. */
+    OnHostageKill(callback: (event: { hostage: Hostage; attacker?: PlayerPawn }) => void): void {
+        Native.OnHostageKill(event => callback({ hostage: wrap(event.hostage), attacker: wrapOptional(event.attacker) }))
+    }
+    /**
+     * Called immediately before a CSPlayerPawn takes damage to armor and health.
+     * Return `{ damage: N }` to modify the amount of damage, `{ damageFlags: event.damageFlags | CSDamageFlags.IGNORE_ARMOR }`
+     * to have it pierce armor, or `{ abort: true }` to cancel it.
+     */
     // biome-ignore lint/suspicious/noConfusingVoidType: mirrors the native cs_script callback signature, where returning nothing keeps the damage unchanged
-    OnModifyPlayerDamage(callback: (event: ModifyPlayerDamageEvent) => ModfiyPlayerDamageResult | void): void {
+    OnModifyPlayerDamage(callback: (event: ModifyPlayerDamageEvent) => ModifyPlayerDamageResult | void): void {
         Native.OnModifyPlayerDamage(event => callback(convertDamageEvent(event)))
     }
     /** Called when a player has taken damage. */
     OnPlayerDamage(callback: (event: PlayerDamageEvent) => void): void {
         Native.OnPlayerDamage(event => callback(convertDamageEvent(event)))
     }
-    /** Called when a player dies. */
+    /** Called when a player dies. `inflictor`, `attacker` and `weapon` match the damage event that caused the kill. */
     OnPlayerKill(callback: (event: { player: PlayerPawn; inflictor?: AnyEntity; attacker?: AnyEntity; weapon?: Weapon }) => void): void {
         Native.OnPlayerKill(event =>
             callback({
@@ -502,7 +549,7 @@ export class ExtendedInstance {
     /**
      * Called when a `<Button>` in a `custom_hud_layout` is clicked - `buttonId` is the button's `id` attribute.
      * Only fires while that layout is capturing the player's input (see `SetInputCaptureEnabled`).
-     * The layout is the same typed wrapper `FindEntityByName` returns for it.
+     * The layout is the same typed wrapper `Entities.FindByName` returns for it.
      */
     OnCustomHudClicked(callback: (event: { player: PlayerController; layout: WrappedEntityForClass<"custom_hud_layout">; buttonId: string }) => void): void {
         Native.OnCustomHudClicked(event =>
@@ -510,66 +557,8 @@ export class ExtendedInstance {
         )
     }
 
-    // ------------------------------------------------------------ entity I/O
+    // --------------------------------------------------------------- players
 
-    /** Fire an input on all entities matching the specified name. Names from your vmaps are suggested. */
-    EntFireAtName<N extends EntityNameArg>(config: EntFireAtNameConfig<N>): void {
-        Native.EntFireAtName({
-            name: config.name,
-            input: config.input as string,
-            value: toNativeInputValue(config.value),
-            caller: unwrap(config.caller),
-            activator: unwrap(config.activator),
-            delay: config.delay
-        })
-    }
-    /** Fire an input on the specified entity. Inputs are suggested based on the entity's class. */
-    EntFireAtTarget<T extends Entity | TypedEntity>(config: EntFireAtTargetConfig<T>): void {
-        Native.EntFireAtTarget({
-            target: toRawEntity(config.target),
-            input: config.input as string,
-            value: toNativeInputValue(config.value),
-            caller: unwrap(config.caller),
-            activator: unwrap(config.activator),
-            delay: config.delay
-        })
-    }
-    /**
-     * Connect an output of an entity to a callback. For typed entities only the entity's actual FGD outputs are accepted (use `.raw` with `Instance.native.ConnectOutput` for dynamic outputs).
-     * The callback's `caller` and `activator` are raw native entities, so `activator instanceof CSPlayerPawn` works; wrap them with `Instance.Wrap` when you want `Vec3` results.
-     */
-    ConnectOutput<T extends Entity | TypedEntity>(
-        target: T,
-        output: OutputNamesOf<T>,
-        callback: (inputData: OutputCallbackData) => unknown
-    ): number | undefined {
-        return Native.ConnectOutput(toRawEntity(target), output as string, data => callback(wrapOutputData(data)))
-    }
-    /** Disconnect an output connection created with ConnectOutput. */
-    DisconnectOutput(connectionId: number): void {
-        Native.DisconnectOutput(connectionId)
-    }
-
-    // --------------------------------------------------------------- finding
-
-    /** Find the first entity matching the specified name. Names (and result types) come from your vmaps. */
-    FindEntityByName<N extends EntityNameArg>(name: N): WrappedEntityForName<N> | undefined {
-        const found = Native.FindEntityByName(name)
-        return found ? wrapAs<WrappedEntityForName<N>>(found) : undefined
-    }
-    /** Find all entities matching the specified name. Names (and result types) come from your vmaps. */
-    FindEntitiesByName<N extends EntityNameArg>(name: N): WrappedEntityForName<N>[] {
-        return Native.FindEntitiesByName(name).map(entity => wrapAs<WrappedEntityForName<N>>(entity))
-    }
-    /** Find the first entity of the specified class, as a typed entity with all of its inputs as methods. */
-    FindEntityByClass<C extends EntityClassArg>(className: C): WrappedEntityForClass<C> | undefined {
-        const found = Native.FindEntityByClass(className)
-        return found ? wrapAs<WrappedEntityForClass<C>>(found) : undefined
-    }
-    /** Find all entities of the specified class, as typed entities with all of their inputs as methods. */
-    FindEntitiesByClass<C extends EntityClassArg>(className: C): WrappedEntityForClass<C>[] {
-        return Native.FindEntitiesByClass(className).map(entity => wrapAs<WrappedEntityForClass<C>>(entity))
-    }
     /** Get the player controller in the given slot, wrapped - so `GetPlayerPawn()` on it hands back a wrapped pawn too. */
     GetPlayerController(playerSlot: number): PlayerController | undefined {
         return wrapOptional(Native.GetPlayerController(playerSlot))
@@ -615,14 +604,6 @@ export class ExtendedInstance {
     GetGameTime(): number {
         return Native.GetGameTime()
     }
-    /** Get if the game is currently in a Warmup period. */
-    IsWarmupPeriod(): boolean {
-        return Native.IsWarmupPeriod()
-    }
-    /** Get if the game is currently in a Freeze period. */
-    IsFreezePeriod(): boolean {
-        return Native.IsFreezePeriod()
-    }
     /** Get the current Game Type. */
     GetGameType(): number {
         return Native.GetGameType()
@@ -635,20 +616,8 @@ export class ExtendedInstance {
     GetMapName(): string {
         return Native.GetMapName()
     }
-    /** Get the number of rounds played in the current game. */
-    GetRoundsPlayed(): number {
-        return Native.GetRoundsPlayed()
-    }
-    /** Get the time remaining in the current round in seconds. */
-    GetRoundRemainingTime(): number {
-        return Native.GetRoundRemainingTime()
-    }
-    /** Set the time remaining in the current round in seconds. */
-    SetRoundRemainingTime(time: number): void {
-        Native.SetRoundRemainingTime(time)
-    }
 
-    // -------------------------------------------------------------- grenades
+    // ------------------------------------------------------------- resources
 
     /**
      * Spawn a live grenade projectile.
@@ -671,19 +640,17 @@ export class ExtendedInstance {
         return wrap(Native.SpawnGrenadeProjectile(nativeConfig))
     }
 
-    // ------------------------------------------------------------- commands
-
-    /** Issue the specified command to the specified client. */
-    ClientCommand(playerSlot: number, command: string): void {
-        Native.ClientCommand(playerSlot, command)
-    }
-    /** Issue a command. */
-    ServerCommand(command: string): void {
-        Native.ServerCommand(command)
-    }
-    /** Creates a console command that will run the specified callback. Only works when sv_cheats is true. */
-    RegisterCheatCommand(name: string, callback: (args: string) => void): void {
-        Native.RegisterCheatCommand(name, callback)
+    /**
+     * Load resources on the server and clients ahead of time, to avoid a hitch when they are first used.
+     * Returns a handle to poll (`IsLoadedForAll()`) and `Release()`, or `undefined` if nothing could be queued.
+     * ```ts
+     * const precache = Instance.Precache({ resources: ["models/props/crate.vmdl"] })
+     * while (precache && !precache.IsLoadedForAll()) await Instance.Delay(0)
+     * ```
+     * @experimental Valve marks `Precache` experimental - it may change in a future CS2 update.
+     */
+    Precache(config: PrecacheConfig): CSPrecache | undefined {
+        return Native.Precache(config)
     }
 
     // ------------------------------------------------------------- templates
@@ -699,29 +666,30 @@ export class ExtendedInstance {
      * if (spawned) {
      *     spawned.my_particle.Start()
      *     for (const plank of spawned.my_plank) plank.Enable()   // six entities named "my_plank"
-     *     Instance.Msg(spawned.allEntities.length)
+     *     Console.Log(spawned.allEntities.length)
      * }
      * ```
      */
     ForceSpawnTemplate<T extends TemplateNameArg>(params: ForceSpawnTemplateParams<T>): SpawnedTemplate<T> | undefined {
-        const found = Native.FindEntityByName(params.template)
+        const matches = NativeEntities.FindByName(params.template)
+        const found = matches.find(entity => entity.GetClassName() === "point_template") ?? matches[0]
         if (!found) {
-            Native.Msg(`[cs_script-extended] ForceSpawnTemplate: point_template "${params.template}" was not found in the map`)
+            Console.Log(`[cs_script-extended] ForceSpawnTemplate: point_template "${params.template}" was not found in the map`)
             return undefined
         }
         if (found.GetClassName() !== "point_template") {
-            Native.Msg(`[cs_script-extended] ForceSpawnTemplate: entity "${params.template}" is a ${found.GetClassName()}, not a point_template`)
+            Console.Log(`[cs_script-extended] ForceSpawnTemplate: entity "${params.template}" is a ${found.GetClassName()}, not a point_template`)
             return undefined
         }
         const template = found as PointTemplate
         const spawned = template.ForceSpawn(params.origin, toQAngle(params.angles))
         if (!spawned || spawned.length === 0) {
-            Native.Msg(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" did not spawn any entities`)
+            Console.Log(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" did not spawn any entities`)
             return undefined
         }
         if (params.debug) {
             const listing = spawned.map(entity => `${entity.GetClassName()} "${entity.GetEntityName()}"${entity.IsValid() ? "" : " (invalid)"}`).join(", ")
-            Native.Msg(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" spawned ${spawned.length}: ${listing}`)
+            Console.Log(`[cs_script-extended] ForceSpawnTemplate: "${params.template}" spawned ${spawned.length}: ${listing}`)
         }
         const result: Record<string, unknown> & { allEntities: AnyEntity[] } = { allEntities: spawned.map(entity => wrap(entity)) }
         // Spawned names are keyed twice: as they came back, then with the fixup suffix stripped.
@@ -751,7 +719,7 @@ export class ExtendedInstance {
         claim(stripTemplateSuffix)
         if (params.debug) {
             const keys = Object.keys(result).filter(key => key !== "allEntities")
-            Native.Msg(
+            Console.Log(
                 `[cs_script-extended] ForceSpawnTemplate: "${params.template}" result keys: ${keys.length > 0 ? keys.join(", ") : "(none - every spawned entity was unnamed)"}`
             )
         }
@@ -763,7 +731,7 @@ export class ExtendedInstance {
      *
      * Everything the framework hands you - lookups, event payloads, trace hits, and entities reached
      * through other entities such as `pawn.GetCustomCamera()` - is already wrapped, so this is only
-     * needed for a raw entity from `Instance.native`. Wrapping a wrapper returns it unchanged.
+     * needed for a raw entity from a `.native` API or an output callback. Wrapping a wrapper returns it unchanged.
      *
      * The wrapper keeps every method of the native class - so a wrapped `CSPlayerPawn` still has
      * `GetCustomCamera()` and a wrapped `CustomHudLayout` still has `SetHasClass()` - and adds entity I/O
@@ -774,7 +742,102 @@ export class ExtendedInstance {
     Wrap<TRaw extends Entity>(entity: TRaw | TypedEntity<TRaw>): WrappedNative<TRaw> {
         return wrap(entity instanceof TypedEntity ? entity.raw : entity)
     }
+
+    // ------------------------------------------------------------ deprecated
+    //
+    // Valve moved these off Instance. They forward to the new homes rather than to the deprecated
+    // native methods, so they keep working once Valve removes the originals.
+
+    /** @deprecated Moved to `Console.Log`. */
+    Msg(text: unknown): void {
+        Console.Log(text)
+    }
+    /** @deprecated Moved to `Entities.FireInput`. */
+    EntFireAtName<N extends EntityNameArg>(config: EntFireAtNameConfig<N>): void {
+        Entities.FireInput(config)
+    }
+    /** @deprecated Moved to the entity itself: `entity.FireInput({ input, value })`. */
+    EntFireAtTarget<T extends Entity | TypedEntity>(config: EntFireAtTargetConfig<T>): void {
+        toRawEntity(config.target).FireInput({
+            input: config.input as string,
+            value: toNativeInputValue(config.value),
+            caller: unwrap(config.caller),
+            activator: unwrap(config.activator),
+            delay: config.delay
+        })
+    }
+    /** @deprecated Moved to `Console.ClientCommand`. */
+    ClientCommand(playerSlot: number, command: string): void {
+        Console.ClientCommand(playerSlot, command)
+    }
+    /** @deprecated Moved to `Console.ServerCommand`. */
+    ServerCommand(command: string): void {
+        Console.ServerCommand(command)
+    }
+    /** @deprecated Moved to `Console.RegisterCheatCommand`. */
+    RegisterCheatCommand(name: string, callback: (args: string) => void): void {
+        Console.RegisterCheatCommand(name, callback)
+    }
+    /** @deprecated Moved to `GameRules.IsWarmupPeriod`. */
+    IsWarmupPeriod(): boolean {
+        return NativeGameRules.IsWarmupPeriod()
+    }
+    /** @deprecated Moved to `GameRules.IsFreezePeriod`. */
+    IsFreezePeriod(): boolean {
+        return NativeGameRules.IsFreezePeriod()
+    }
+    /** @deprecated Moved to `GameRules.IsTeamIntroPeriod`. */
+    IsTeamIntroPeriod(): boolean {
+        return NativeGameRules.IsTeamIntroPeriod()
+    }
+    /** @deprecated Moved to `GameRules.GetRoundsPlayed`. */
+    GetRoundsPlayed(): number {
+        return NativeGameRules.GetRoundsPlayed()
+    }
+    /** @deprecated Moved to `GameRules.GetRoundRemainingTime`. */
+    GetRoundRemainingTime(): number {
+        return NativeGameRules.GetRoundRemainingTime()
+    }
+    /** @deprecated Moved to `GameRules.SetRoundRemainingTime`. */
+    SetRoundRemainingTime(time: number): void {
+        NativeGameRules.SetRoundRemainingTime(time)
+    }
+    /** @deprecated Moved to `GameRules.AddTeamMoney`. */
+    AddTeamMoney(team: number, reason: CSTeamMoneyReason, amount?: number): void {
+        NativeGameRules.AddTeamMoney(team, reason, amount)
+    }
+    /** @deprecated Moved to `Entities.FindByName`, which returns every match: `Entities.FindByName(name)[0]`. */
+    FindEntityByName<N extends EntityNameArg>(name: N): WrappedEntityForName<N> | undefined {
+        return Entities.FindByName(name)[0]
+    }
+    /** @deprecated Moved to `Entities.FindByName`. */
+    FindEntitiesByName<N extends EntityNameArg>(name: N): WrappedEntityForName<N>[] {
+        return Entities.FindByName(name)
+    }
+    /** @deprecated Moved to `Entities.FindByClass`, which returns every match: `Entities.FindByClass(className)[0]`. */
+    FindEntityByClass<C extends EntityClassArg>(className: C): WrappedEntityForClass<C> | undefined {
+        return Entities.FindByClass(className)[0]
+    }
+    /** @deprecated Moved to `Entities.FindByClass`. */
+    FindEntitiesByClass<C extends EntityClassArg>(className: C): WrappedEntityForClass<C>[] {
+        return Entities.FindByClass(className)
+    }
+    /** @deprecated Moved to `Entities.ConnectOutput({ target, output, callback })`. */
+    ConnectOutput<T extends Entity | TypedEntity>(
+        target: T,
+        output: OutputNamesOf<T>,
+        callback: (inputData: OutputCallbackData) => unknown
+    ): number | undefined {
+        return Entities.ConnectOutput({ target, output, callback })
+    }
+    /** @deprecated Moved to `Entities.DisconnectOutput`. */
+    DisconnectOutput(connectionId: number): void {
+        Entities.DisconnectOutput(connectionId)
+    }
 }
+
+/** Valve's name for the type of `Instance`. */
+export type IPointScript = ExtendedInstance
 
 /**
  * The extended cs_script Instance. Use exactly like the native one:

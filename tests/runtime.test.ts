@@ -3,6 +3,7 @@ import type { Entity } from "cs_script/point_script"
 import {
     asEntity,
     controllers,
+    convars,
     emit,
     entities,
     eventHandlers,
@@ -10,16 +11,23 @@ import {
     FakeEntity,
     FakePlayerPawn,
     FakePointTemplate,
+    fakeConsole,
+    fakeEntities,
+    fakeGameRules,
     fakeNative,
     fired,
+    StubBaseModelEntity,
     StubEntity,
     traceState
 } from "./native-mock.js"
 
 mock.module("cs_script/point_script", () => ({
     Instance: fakeNative,
+    Console: fakeConsole,
+    Entities: fakeEntities,
+    GameRules: fakeGameRules,
     Entity: StubEntity,
-    BaseModelEntity: class extends StubEntity {},
+    BaseModelEntity: StubBaseModelEntity,
     CSWeaponBase: class extends StubEntity {},
     CSWeaponData: class {},
     CSPlayerController: class extends StubEntity {},
@@ -29,13 +37,20 @@ mock.module("cs_script/point_script", () => ({
     C4: class extends StubEntity {},
     CSGrenadeProjectileBase: class extends StubEntity {},
     CSPlantedC4: class extends StubEntity {},
-    CSPlayerCamera: class extends StubEntity {},
+    CSHostage: class extends StubEntity {},
+    CSRadarPoint: class extends StubEntity {},
+    CSObservablePoint: class extends StubEntity {},
+    CSPrecache: class {},
     CustomPlayerCamera: class extends StubEntity {},
     CustomCameraMode: { DISABLED: 0, CONTROLLED: 1, CONTROLLED_POSITION: 2, FOLLOW_POSITION: 3 },
     CustomHudLayout: class extends StubEntity {},
     CSGrenadeType: { HE: 0, FLASHBANG: 1, MOLOTOV: 2, INCENDIARY: 3, DECOY: 4, SMOKE: 5 },
     CSMoveType: { INVALID: -1, NONE: 0, WALK: 1, FLYGRAVITY: 2, VPHYSICS: 3, NOCLIP: 4, OBSERVER: 5, LADDER: 6, CUSTOM: 7 },
+    CSObserverMode: { NONE: 0, FIXED: 1, IN_EYE: 2, CHASE: 3, ROAMING: 4 },
     CSRoundEndReason: {},
+    CSRadarIcon: {},
+    CSRadarColor: {},
+    CSTeamMoneyReason: {},
     CSWeaponType: {},
     CSWeaponAttackType: {},
     CSGearSlot: {},
@@ -49,6 +64,8 @@ mock.module("cs_script/point_script", () => ({
 const { wrap, TypedEntity } = await import("../src/runtime/typed-entity.js")
 type InfoTarget = import("../src/generated/entities.js").InfoTarget
 const { Instance } = await import("../src/runtime/instance.js")
+const { Entities } = await import("../src/runtime/entities.js")
+const { Console } = await import("../src/runtime/console.js")
 const { Vec3, Euler } = await import("@s2ze/math")
 
 /** View a wrapped entity as its dynamic-input surface (what the Proxy provides at runtime). */
@@ -59,12 +76,13 @@ beforeEach(() => {
     fired.length = 0
     entities.length = 0
     controllers.length = 0
+    convars.clear()
     traceState.hitEntity = undefined
     for (const event of Object.keys(eventHandlers)) delete eventHandlers[event]
 })
 
 describe("wrap proxy", () => {
-    test("unknown methods fire entity inputs via EntFireAtTarget", () => {
+    test("unknown methods fire entity inputs via the native FireInput", () => {
         const entity = asEntity(new FakeEntity("door_1", "func_door"))
         const inputs = inputsOf(entity)
         inputs.Open()
@@ -148,6 +166,39 @@ describe("wrap proxy", () => {
     test("instanceof TypedEntity works through the proxy", () => {
         const wrapped = wrap(asEntity(new FakeEntity("thing")))
         expect(wrapped instanceof TypedEntity).toBe(true)
+        expect(asEntity(new FakeEntity("raw")) instanceof TypedEntity).toBe(false)
+        expect({} instanceof TypedEntity).toBe(false)
+    })
+
+    test("a wrapper is an instance of the raw entity's native classes, as cs_script code expects", () => {
+        const prop = wrap(asEntity(new StubBaseModelEntity("crate", "prop_dynamic")))
+        const target = wrap(asEntity(new FakeEntity("spot", "info_target")))
+        // Valve's own examples narrow found entities this way: `if (ent instanceof BaseModelEntity) ent.SetModel(...)`
+        expect(prop instanceof StubBaseModelEntity).toBe(true)
+        expect(prop instanceof StubEntity).toBe(true)
+        expect(target instanceof StubBaseModelEntity).toBe(false)
+        expect(target instanceof StubEntity).toBe(true)
+        // ...without losing the framework's own identity
+        expect(prop instanceof TypedEntity).toBe(true)
+    })
+
+    test("FireInput unwraps caller/activator and converts angle values", () => {
+        const entity = asEntity(new FakeEntity("door_1", "func_door"))
+        const activator = new FakePlayerPawn("pawn", "player")
+        wrap(entity).FireInput({ input: "SetAngles", value: new Euler(1, 2, 3), activator: wrap(asEntity(activator)), delay: 0.5 })
+        expect(fired).toEqual([{ target: entity, input: "SetAngles", value: "1 2 3", caller: undefined, activator, delay: 0.5 }])
+    })
+
+    test("ConnectOutput on the entity goes through Entities.ConnectOutput", () => {
+        const relay = new FakeEntity("relay", "logic_relay")
+        let seen: unknown
+        const id = wrap(asEntity(relay)).ConnectOutput("OnTrigger", data => {
+            seen = data.value
+        })
+        emit("output:OnTrigger", { value: { x: 1, y: 2, z: 3 } })
+        expect(id).toBe(42)
+        expect(fired).toEqual([{ input: "__connect:OnTrigger", target: relay }])
+        expect(seen).toEqual(new Vec3(1, 2, 3))
     })
 
     test("Kill() always fires the Kill input via the I/O system, never the native method", () => {
@@ -177,44 +228,52 @@ describe("wrap proxy", () => {
     })
 })
 
-describe("Instance wrapper", () => {
-    test("FindEntityByName returns a wrapped entity", () => {
-        entities.push(new FakeEntity("my_relay", "logic_relay"))
-        const found = Instance.FindEntityByName("my_relay")
-        expect(found).toBeDefined()
-        expect(found instanceof TypedEntity).toBe(true)
+describe("Entities", () => {
+    test("FindByName returns wrapped entities", () => {
+        entities.push(new FakeEntity("my_relay", "logic_relay"), new FakeEntity("my_relay", "logic_relay"), new FakeEntity("other", "logic_relay"))
+        const found = Entities.FindByName("my_relay")
+        expect(found).toHaveLength(2)
+        expect(found.every(entity => entity instanceof TypedEntity)).toBe(true)
+        expect(Entities.FindByName("nope")).toEqual([])
     })
 
-    test("FindEntitiesByClass returns wrapped entities", () => {
+    test("FindByClass returns wrapped entities with their inputs as methods", () => {
         entities.push(new FakeEntity("a", "logic_relay"), new FakeEntity("b", "logic_relay"), new FakeEntity("c", "func_door"))
-        const relays = Instance.FindEntitiesByClass("logic_relay")
+        const relays = Entities.FindByClass("logic_relay")
         expect(relays).toHaveLength(2)
         const [first] = relays
         first?.Trigger()
         expect(fired.at(0)?.input).toBe("Trigger")
     })
 
-    test("EntFireAtName converts angle values", () => {
-        Instance.EntFireAtName({ name: "foo", input: "SetAngles", value: new Euler(1, 2, 3) })
-        expect(fired).toEqual([{ name: "foo", input: "SetAngles", value: "1 2 3", caller: undefined, activator: undefined, delay: undefined }])
+    test("FireInput converts angle values and unwraps the activator", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        Entities.FireInput({ name: "foo", input: "SetAngles", value: new Euler(1, 2, 3), activator: wrap(asEntity(pawn)) })
+        expect(fired).toEqual([{ name: "foo", input: "SetAngles", value: "1 2 3", caller: undefined, activator: pawn, delay: undefined }])
     })
 
     test("ConnectOutput unwraps typed entities", () => {
         const entity = new FakeEntity("relay", "logic_relay")
         entities.push(entity)
-        const relay = Instance.FindEntityByClass("logic_relay")
+        const [relay] = Entities.FindByClass("logic_relay")
         if (!relay) throw new Error("relay not found")
-        const id = Instance.ConnectOutput(relay, "OnTrigger", () => {})
+        const id = Entities.ConnectOutput({ target: relay, output: "OnTrigger", callback: () => {} })
         expect(id).toBe(42)
         expect(fired).toEqual([{ input: "__connect:OnTrigger", target: entity }])
+        Entities.DisconnectOutput(42)
+        expect(fired.at(1)).toEqual({ input: "__disconnect", value: 42 })
     })
 
     test("ConnectOutput callbacks get the raw activator (so instanceof works) and a Vec3 value", () => {
         const relay = new FakeEntity("relay", "logic_relay")
         const pawn = new FakePlayerPawn("pawn", "player")
         let seen: { activator?: unknown; caller?: unknown; value?: unknown } | undefined
-        Instance.ConnectOutput(wrap(asEntity(relay)), "OnTrigger", data => {
-            seen = data
+        Entities.ConnectOutput({
+            target: wrap(asEntity(relay)),
+            output: "OnTrigger",
+            callback: data => {
+                seen = data
+            }
         })
         emit("output:OnTrigger", { activator: pawn, caller: relay, value: { x: 1, y: 2, z: 3 } })
         expect(seen?.activator).toBe(pawn)
@@ -222,6 +281,86 @@ describe("Instance wrapper", () => {
         expect(seen?.activator).not.toBeInstanceOf(TypedEntity)
         expect(seen?.caller).toBe(relay)
         expect(seen?.value).toEqual(new Vec3(1, 2, 3))
+    })
+
+    test("Spawn converts angles, leaves absent ones absent, and wraps what it spawned", () => {
+        const spawned = Entities.Spawn([
+            { classname: "prop_dynamic", targetname: "crate", origin: new Vec3(0, 0, 64), angles: new Euler(0, 90, 0), model: "models/crate.vmdl" },
+            { classname: "info_target", targetname: "spot", angles: "0 45 0" },
+            { classname: "info_target", targetname: "plain" }
+        ])
+        expect(fired.at(0)?.value).toEqual([
+            { classname: "prop_dynamic", targetname: "crate", origin: new Vec3(0, 0, 64), angles: { pitch: 0, yaw: 90, roll: 0 }, model: "models/crate.vmdl" },
+            { classname: "info_target", targetname: "spot", angles: { pitch: 0, yaw: 45, roll: 0 } },
+            { classname: "info_target", targetname: "plain" }
+        ])
+        expect(Object.keys((fired.at(0)?.value as object[])[2] ?? {})).not.toContain("angles")
+        expect(spawned).toHaveLength(3)
+        expect(spawned.every(entity => entity instanceof TypedEntity)).toBe(true)
+        expect(spawned[0]?.GetAbsOrigin()).toBeInstanceOf(Vec3)
+    })
+})
+
+describe("Console", () => {
+    test("vector and angle convars come back as Vec3 / Euler, missing ones as undefined", () => {
+        convars.set("cl_vec", { x: 1, y: 2, z: 3 })
+        convars.set("cl_ang", { pitch: 10, yaw: 20, roll: 30 })
+        expect(Console.GetConvarVector("cl_vec")).toEqual(new Vec3(1, 2, 3))
+        expect(Console.GetConvarVector("cl_vec")).toBeInstanceOf(Vec3)
+        expect(Console.GetConvarQAngle("cl_ang")).toBeInstanceOf(Euler)
+        expect(Console.GetConvarQAngle("cl_ang")?.yaw).toBe(20)
+        expect(Console.GetConvarVector("missing")).toBeUndefined()
+        expect(Console.GetConvarQAngle("missing")).toBeUndefined()
+    })
+
+    test("Log forwards to the native Console", () => {
+        Console.Log("hello")
+        expect(fired).toEqual([{ input: "__log", value: "hello" }])
+    })
+})
+
+describe("deprecated Instance methods forward to their new homes", () => {
+    test("Find* go through Entities and stay wrapped", () => {
+        const relay = new FakeEntity("my_relay", "logic_relay")
+        entities.push(relay, new FakeEntity("my_relay", "logic_relay"))
+        expect(Instance.FindEntityByName("my_relay")?.raw).toBe(asEntity(relay))
+        expect(Instance.FindEntitiesByName("my_relay")).toHaveLength(2)
+        expect(Instance.FindEntityByClass("logic_relay")?.raw).toBe(asEntity(relay))
+        expect(Instance.FindEntitiesByClass("logic_relay")).toHaveLength(2)
+        expect(Instance.FindEntityByName("nope")).toBeUndefined()
+    })
+
+    test("EntFireAtName goes through Entities.FireInput, EntFireAtTarget through the entity's FireInput", () => {
+        const door = new FakeEntity("door", "func_door")
+        Instance.EntFireAtName({ name: "foo", input: "SetAngles", value: new Euler(1, 2, 3) })
+        Instance.EntFireAtTarget({ target: wrap(asEntity(door)), input: "Open", delay: 1 })
+        expect(fired).toEqual([
+            { name: "foo", input: "SetAngles", value: "1 2 3", caller: undefined, activator: undefined, delay: undefined },
+            { target: door, input: "Open", value: undefined, caller: undefined, activator: undefined, delay: 1 }
+        ])
+    })
+
+    test("ConnectOutput, Msg, ServerCommand and IsWarmupPeriod reach Entities, Console and GameRules", () => {
+        const relay = new FakeEntity("relay", "logic_relay")
+        expect(Instance.ConnectOutput(wrap(asEntity(relay)), "OnTrigger", () => {})).toBe(42)
+        Instance.Msg("hi")
+        Instance.ServerCommand("bot_add")
+        expect(fired).toEqual([
+            { input: "__connect:OnTrigger", target: relay },
+            { input: "__log", value: "hi" },
+            { input: "__serverCommand", value: "bot_add" }
+        ])
+        expect(Instance.IsWarmupPeriod()).toBe(true)
+    })
+})
+
+describe("Instance", () => {
+    test("ForceSpawnTemplate picks the point_template when other entities share its name", () => {
+        const decoy = new FakeEntity("shared_name", "info_target")
+        const template = new FakePointTemplate("shared_name", "point_template")
+        template.spawnResult = [new FakeEntity("child_5", "info_target")]
+        entities.push(decoy, template)
+        expect(Object.keys(Instance.ForceSpawnTemplate({ template: "shared_name" }) ?? {})).toContain("child")
     })
 
     test("ForceSpawnTemplate maps spawned entities by pre-fixup name", () => {
@@ -316,7 +455,7 @@ describe("native methods reached through a wrapper", () => {
     test("entities they return are wrapped, so vectors on those are Vec3/Euler", () => {
         const pawn = new FakePlayerPawn("pawn", "player")
         entities.push(pawn)
-        const player = Instance.FindEntityByClass("player")
+        const [player] = Entities.FindByClass("player")
         if (!player) throw new Error("player not found")
 
         const camera = player.GetCustomCamera()
@@ -331,7 +470,7 @@ describe("native methods reached through a wrapper", () => {
     test("vectors and angles they return are converted", () => {
         const pawn = new FakePlayerPawn("pawn", "player")
         entities.push(pawn)
-        const player = Instance.FindEntityByClass("player")
+        const [player] = Entities.FindByClass("player")
         if (!player) throw new Error("player not found")
         // TypedEntity's own conversions
         expect(player.GetEyeAngles()).toBeInstanceOf(Euler)
@@ -406,7 +545,7 @@ describe("entity movement", () => {
 describe("native Entity compatibility", () => {
     test("an FGD entity interface can be passed where a native Entity is expected", () => {
         const takesNativeEntity = (entity: Entity) => entity.GetEntityName()
-        // What `Instance.FindEntitiesByName("graveyard_tomb")` hands back: the FGD interface for the
+        // What `Entities.FindByName("graveyard_tomb")` hands back: the FGD interface for the
         // classname the vmap gives that name. It has to satisfy plain `Entity` params in user code.
         const fromMap = wrap(asEntity(new FakeEntity("graveyard_tomb"))) as unknown as InfoTarget
         const native: Entity = fromMap
@@ -461,7 +600,7 @@ describe("new cs_script APIs", () => {
     test("TracePlayer unwraps the player and returns Vec3 results", () => {
         const pawn = new FakeEntity("player_1", "player")
         entities.push(pawn)
-        const wrapped = Instance.FindEntityByClass("player")
+        const [wrapped] = Entities.FindByClass("player")
         if (!wrapped) throw new Error("player not found")
         const result = Instance.TracePlayer({ start: new Vec3(0, 0, 0), end: new Vec3(0, 0, 64), player: wrapped, isDucked: true })
         expect(fired).toEqual([{ input: "__tracePlayer", target: pawn, value: true }])
@@ -549,7 +688,7 @@ describe("new cs_script APIs", () => {
     test("a wrapped custom_hud_layout still exposes the native layout methods", () => {
         const layout = new FakeCustomHudLayout("welcome_layout", "custom_hud_layout")
         entities.push(layout)
-        const found = Instance.FindEntityByClass("custom_hud_layout")
+        const [found] = Entities.FindByClass("custom_hud_layout")
         if (!found) throw new Error("layout not found")
         found.SetHasClass("dialog", "Dismissed", false)
         found.SetInputCaptureEnabled(0, true)
@@ -557,5 +696,59 @@ describe("new cs_script APIs", () => {
             { input: "__setHasClass", target: layout, value: ["dialog", "Dismissed", false] },
             { input: "__setInputCaptureEnabled", target: layout, value: [0, true] }
         ])
+    })
+})
+
+describe("APIs added in the November 2026 cs_script update", () => {
+    test("hostage events wrap the hostage and the player, leaving an absent attacker undefined", () => {
+        const hostage = new FakeEntity("hostage", "hostage_entity")
+        const pawn = new FakePlayerPawn("pawn", "player")
+        let aborted: { hostage: { raw?: unknown }; player: { raw?: unknown } } | undefined
+        let killed: { hostage: { raw?: unknown }; attacker?: unknown } | undefined
+        Instance.OnHostagePickUpAbort(event => {
+            aborted = event
+        })
+        Instance.OnHostageKill(event => {
+            killed = event
+        })
+        emit("OnHostagePickUpAbort", { hostage, player: pawn })
+        emit("OnHostageKill", { hostage, attacker: undefined })
+        expect(aborted?.hostage).toBeInstanceOf(TypedEntity)
+        expect(aborted?.hostage.raw).toBe(asEntity(hostage))
+        expect(aborted?.player.raw).toBe(asEntity(pawn))
+        expect(killed?.hostage).toBe(aborted?.hostage)
+        expect(killed?.attacker).toBeUndefined()
+    })
+
+    test("OnBotControl wraps the controller and OnPlayerTeamChanged passes oldTeam through", () => {
+        const controller = new FakeEntity("controller", "cs_player_controller")
+        const pawn = new FakePlayerPawn("pawn", "player")
+        let controlled: { controller: { raw?: unknown } } | undefined
+        let changed: { player: { raw?: unknown }; oldTeam: number } | undefined
+        Instance.OnBotControl(event => {
+            controlled = event
+        })
+        Instance.OnPlayerTeamChanged(event => {
+            changed = event
+        })
+        emit("OnBotControl", { controller })
+        emit("OnPlayerTeamChanged", { player: pawn, oldTeam: 2 })
+        expect(controlled?.controller.raw).toBe(asEntity(controller))
+        expect(changed?.player).toBeInstanceOf(TypedEntity)
+        expect(changed?.oldTeam).toBe(2)
+    })
+
+    test("a pawn's hostage comes back wrapped", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        pawn.hostage = new FakeEntity("hostage", "hostage_entity")
+        const hostage = wrap(asEntity(pawn)) as unknown as { GetHostage: () => { raw?: unknown; GetAbsOrigin: () => unknown } }
+        expect(hostage.GetHostage().raw).toBe(asEntity(pawn.hostage))
+        expect(hostage.GetHostage().GetAbsOrigin()).toBeInstanceOf(Vec3)
+    })
+
+    test("Precache hands the config to the native call and returns its handle", () => {
+        const precache = Instance.Precache({ resources: ["models/crate.vmdl"], entities: ["prop_dynamic"] })
+        expect(fired).toEqual([{ input: "__precache", value: { resources: ["models/crate.vmdl"], entities: ["prop_dynamic"] } }])
+        expect(precache?.IsLoadedForAll()).toBe(true)
     })
 })

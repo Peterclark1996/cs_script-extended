@@ -1,24 +1,39 @@
 /// <reference path="../../types/point_script.d.ts" />
 
+import { CustomHudLayout as NativeCustomHudLayoutClass } from "cs_script/point_script"
+import type { WrappedEntityForClass } from "./registry.js"
+
+// The four top-level APIs, as "cs_script/point_script" exports them. `GameRules` has nothing to
+// convert (no entities, vectors or angles), so it is Valve's own object, re-exported below.
+export { Console, type ConvarValue, ExtendedConsole, type IConsole } from "./console.js"
+export { type ConnectOutputConfig, Entities, type EntitySpawnConfig, ExtendedEntities, type FireInputConfig, type IEntities } from "./entities.js"
 export {
+    type BaseTraceConfig,
     type BombDefuseEvent,
     type BombPlantEvent,
+    type BulletTrace,
     type BulletTraceConfig,
     type BulletTraceResult,
     type EntFireAtNameConfig,
     type EntFireAtTargetConfig,
-    type EntityClassArg,
     Euler,
     ExtendedInstance,
     type ForceSpawnTemplateParams,
     type GrenadeBounceEvent,
     Instance,
+    type IPointScript,
+    type ModfiyPlayerDamageResult,
     type ModifyPlayerDamageEvent,
+    type ModifyPlayerDamageResult,
     type PlayerDamageEvent,
     type PlayerPawnArg,
+    type PlayerTrace,
     type PlayerTraceConfig,
     type PlayerTraceResult,
+    type PrecacheConfig,
     type SpawnGrenadeProjectileConfig,
+    type SpawnGrenadeProjectileConfigWithOwner,
+    type SpawnGrenadeProjectileConfigWithoutOwner,
     type SpawnGrenadeProjectileFromPlayer,
     type SpawnGrenadeProjectileFromWorld,
     type TraceConfig,
@@ -32,8 +47,10 @@ export {
     type AnyEntity,
     type C4Weapon,
     type ColorInput,
+    type EntityFireInputConfig,
     type FireParams,
     type GrenadeProjectile,
+    type Hostage,
     type InputValue,
     type ObserverPawn,
     type OutputCallbackData,
@@ -69,11 +86,9 @@ export interface MapRegistry {}
 
 // Convenience re-exports from @s2ze/math
 export { EulerUtils, Vector3Utils } from "@s2ze/math"
-// Convenience re-exports of the native cs_script module's enums and classes.
-//
-// `CustomHudLayout` is deliberately absent: that name belongs to the generated FGD interface for
-// the `custom_hud_layout` entity, which is what the framework hands you and which already carries
-// the native class's methods. The native class itself is re-exported as `NativeCustomHudLayout`.
+export type { Color, ColorArg, EntityDamage, EntityKeyValue, IGameRules, QAngle, RotationVector, Vector } from "cs_script/point_script"
+// Re-exports of the native cs_script module's enums, classes and GameRules, so code written
+// against "cs_script/point_script" only needs its import changed.
 export {
     BaseModelEntity,
     C4,
@@ -83,15 +98,22 @@ export {
     CSGrenadeProjectileBase,
     CSGrenadeType,
     CSHitGroup,
+    CSHostage,
     CSInputs,
     CSLoadoutSlot,
     CSMoveType,
+    CSObservablePoint,
+    CSObserverMode,
     CSObserverPawn,
     CSPlantedC4,
-    CSPlayerCamera,
     CSPlayerController,
     CSPlayerPawn,
+    CSPrecache,
+    CSRadarColor,
+    CSRadarIcon,
+    CSRadarPoint,
     CSRoundEndReason,
+    CSTeamMoneyReason,
     CSWeaponAttackType,
     CSWeaponBase,
     CSWeaponData,
@@ -100,11 +122,25 @@ export {
     CustomHudLayout as NativeCustomHudLayout,
     CustomPlayerCamera,
     Entity,
+    GameRules,
     PointTemplate
 } from "cs_script/point_script"
+
+/**
+ * `CustomHudLayout` means what it means in cs_script code on both sides of the type/value split.
+ *
+ * As a value it is Valve's native class, so `layout instanceof CustomHudLayout` works (wrapped
+ * entities included). As a type it is the typed `custom_hud_layout` wrapper the framework hands you:
+ * the FGD entity plus every native layout method. That also shadows the generated FGD interface of
+ * the same name below, which the wrapper type already includes.
+ */
+export const CustomHudLayout = NativeCustomHudLayoutClass
+export type CustomHudLayout = WrappedEntityForClass<"custom_hud_layout">
+
 export * from "../generated/entities.js"
 export type {
     CameraFollowConfig,
+    EntityClassArg,
     EntityNameArg,
     EntityNameOfClass,
     InputNamesForName,
