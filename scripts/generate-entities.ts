@@ -11,6 +11,7 @@ import * as fs from "node:fs"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
 import { loadFgd, type ResolvedEntityClass } from "../src/fgd/load.js"
+import type { FgdInput } from "../src/fgd/parser.js"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -239,7 +240,20 @@ const generateInputs = (classes: ResolvedEntityClass[]): string => {
     ].join("\n")
 }
 
+/**
+ * Inputs the game accepts but the FGD does not declare. Appended after FGD resolution, and skipped
+ * if the FGD ever starts declaring them.
+ */
+const SUPPLEMENTARY_INPUTS: Record<string, FgdInput[]> = {
+    prop_door_rotating: [{ name: "Color", type: "color255", description: "Set the door's color (R G B)." }]
+}
+
 const classes = loadFgd([rootFgd], searchDirs)
+for (const cls of classes) {
+    for (const input of SUPPLEMENTARY_INPUTS[cls.name] ?? []) {
+        if (!cls.inputs.some(existing => existing.name === input.name)) cls.inputs.push(input)
+    }
+}
 const output = generate(classes)
 const outPath = path.join(here, "..", "src", "generated", "entities.ts")
 fs.mkdirSync(path.dirname(outPath), { recursive: true })
