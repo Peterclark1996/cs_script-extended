@@ -104,20 +104,20 @@ export const toNative = (value: unknown): unknown => {
 /**
  * What an entity output or script input hands to its callback.
  *
- * `caller` and `activator` are the raw native entities, exactly as cs_script delivers them, so
- * `activator instanceof CSPlayerPawn` works the way it does against the native Instance. Call
- * `Instance.Wrap` on one when you want the framework's helpers. A vector `value` is a `Vec3`.
+ * `caller` and `activator` are wrapped like every other entity the framework hands out. Wrappers are
+ * cached per entity, so `activator === weapon.GetOwner()` compares as expected, and
+ * `activator instanceof CSPlayerPawn` works as it does on a native entity. A vector `value` is a `Vec3`.
  */
 export interface OutputCallbackData {
     value?: Wrapped<NativeInputValue>
-    caller?: Entity
-    activator?: Entity
+    caller?: AnyEntity
+    activator?: AnyEntity
 }
 
 export const wrapOutputData = (data: { value?: NativeInputValue; caller?: Entity; activator?: Entity }): OutputCallbackData => ({
     value: fromNative(data.value) as Wrapped<NativeInputValue>,
-    caller: data.caller,
-    activator: data.activator
+    caller: wrapOptional(data.caller),
+    activator: wrapOptional(data.activator)
 })
 
 export function toQAngle(angle: AngleInput): QAngle

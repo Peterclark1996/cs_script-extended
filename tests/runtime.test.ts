@@ -264,7 +264,7 @@ describe("Entities", () => {
         expect(fired.at(1)).toEqual({ input: "__disconnect", value: 42 })
     })
 
-    test("ConnectOutput callbacks get the raw activator (so instanceof works) and a Vec3 value", () => {
+    test("ConnectOutput callbacks get the same wrappers as everywhere else and a Vec3 value", () => {
         const relay = new FakeEntity("relay", "logic_relay")
         const pawn = new FakePlayerPawn("pawn", "player")
         let seen: { activator?: unknown; caller?: unknown; value?: unknown } | undefined
@@ -276,11 +276,29 @@ describe("Entities", () => {
             }
         })
         emit("output:OnTrigger", { activator: pawn, caller: relay, value: { x: 1, y: 2, z: 3 } })
-        expect(seen?.activator).toBe(pawn)
-        expect(seen?.activator).toBeInstanceOf(StubEntity)
-        expect(seen?.activator).not.toBeInstanceOf(TypedEntity)
-        expect(seen?.caller).toBe(relay)
+        expect(seen?.activator === wrap(asEntity(pawn))).toBe(true)
+        expect(seen?.activator instanceof FakePlayerPawn).toBe(true)
+        expect(seen?.caller === wrap(asEntity(relay))).toBe(true)
         expect(seen?.value).toEqual(new Vec3(1, 2, 3))
+        emit("output:OnTrigger", {})
+        expect(seen?.activator).toBeUndefined()
+        expect(seen?.caller).toBeUndefined()
+    })
+
+    test("OnScriptInput callbacks get wrappers that are === to the ones from lookups", () => {
+        const pawn = new FakePlayerPawn("pawn", "player")
+        entities.push(pawn)
+        const [player] = Entities.FindByClass("player")
+        const seen: { activator?: unknown; caller?: unknown }[] = []
+        Instance.OnScriptInput("enter", data => {
+            seen.push(data)
+        })
+        emit("scriptInput:enter", { activator: pawn })
+        emit("scriptInput:enter", { activator: pawn })
+        expect(player !== undefined && seen[0]?.activator === player).toBe(true)
+        expect(seen[1]?.activator === seen[0]?.activator).toBe(true)
+        expect(seen[0]?.activator instanceof FakePlayerPawn).toBe(true)
+        expect(seen[0]?.caller).toBeUndefined()
     })
 
     test("Spawn converts angles, leaves absent ones absent, and wraps what it spawned", () => {

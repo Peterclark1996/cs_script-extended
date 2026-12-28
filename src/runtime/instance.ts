@@ -376,10 +376,10 @@ export class ExtendedInstance {
     }
     /**
      * Called when input RunScriptInput is triggered on the point_script entity with a parameter value that matches name.
-     * `caller` and `activator` are raw native entities, as with `ConnectOutput`, so `instanceof` checks work on them.
+     * `caller` and `activator` are wrapped, as with `ConnectOutput`, so `===` and `instanceof` checks work on them.
      */
-    OnScriptInput(name: string, callback: (inputData: { caller?: Entity; activator?: Entity }) => void): void {
-        Native.OnScriptInput(name, callback)
+    OnScriptInput(name: string, callback: (inputData: { caller?: AnyEntity; activator?: AnyEntity }) => void): void {
+        Native.OnScriptInput(name, data => callback({ caller: wrapOptional(data.caller), activator: wrapOptional(data.activator) }))
     }
 
     // ---------------------------------------------------------------- events
@@ -729,9 +729,9 @@ export class ExtendedInstance {
     /**
      * Wrap a native entity in its typed wrapper (cached: wrapping the same entity twice returns the same object).
      *
-     * Everything the framework hands you - lookups, event payloads, trace hits, and entities reached
+     * Everything the framework hands you - lookups, event payloads, output callbacks, trace hits, and entities reached
      * through other entities such as `pawn.GetCustomCamera()` - is already wrapped, so this is only
-     * needed for a raw entity from a `.native` API or an output callback. Wrapping a wrapper returns it unchanged.
+     * needed for a raw entity from a `.native` API or `.raw`. Wrapping a wrapper returns it unchanged.
      *
      * The wrapper keeps every method of the native class - so a wrapped `CSPlayerPawn` still has
      * `GetCustomCamera()` and a wrapped `CustomHudLayout` still has `SetHasClass()` - and adds entity I/O

@@ -28,7 +28,7 @@ export interface FireInputConfig<N extends EntityNameArg> extends FireParams {
 export interface ConnectOutputConfig<T extends Entity | TypedEntity> {
     target: T
     output: OutputNamesOf<T>
-    /** `caller` and `activator` are the raw native entities; a vector `value` is a `Vec3`. */
+    /** `caller` and `activator` are wrapped entities; a vector `value` is a `Vec3`. */
     callback: (inputData: OutputCallbackData) => unknown
 }
 
@@ -106,8 +106,8 @@ export class ExtendedEntities {
      * outputs are accepted (use `Entities.native.ConnectOutput` with `.raw` for dynamic outputs).
      * Returns a connection id for `DisconnectOutput`.
      *
-     * The callback's `caller` and `activator` are raw native entities, so `activator instanceof CSPlayerPawn`
-     * works; wrap them with `Instance.Wrap` when you want `Vec3` results.
+     * The callback's `caller` and `activator` are wrapped, so they can be compared with `===` to any other
+     * entity from the framework, and `activator instanceof CSPlayerPawn` works.
      */
     ConnectOutput<T extends Entity | TypedEntity>(config: ConnectOutputConfig<T>): number | undefined {
         return NativeEntities.ConnectOutput({

@@ -161,6 +161,7 @@ const HOOKS = [
 
 export const fakeNative = {
     ...(Object.fromEntries(HOOKS.map(event => [event, hook(event)])) as Record<(typeof HOOKS)[number], ReturnType<typeof hook>>),
+    OnScriptInput: (name: string, callback: (event: never) => void) => registerHandler(`scriptInput:${name}`, callback),
     Delay: (delay: number) => {
         fired.push({ input: "__delay", value: delay })
         return Promise.resolve()

@@ -164,9 +164,19 @@ const [prop] = Entities.FindByName("mdlchange.prop_dyn")
 if (prop instanceof BaseModelEntity) prop.SetModelScale(2)
 ```
 
-The `caller` and `activator` handed to a `ConnectOutput` or `OnScriptInput` callback are the raw
-native entities, exactly as cs_script delivers them. Pass one to `Instance.Wrap` when you want the
-framework's helpers on it.
+Nor does it get in the way of `===`. There is one wrapper per entity, and everything the framework
+hands you is wrapped - including the `caller` and `activator` of `ConnectOutput` and `OnScriptInput`
+callbacks - so the same entity always compares equal, wherever you got it from:
+
+```ts
+Instance.OnScriptInput("use_item", ({ activator }) => {
+    if (weapon.GetOwner() === activator) Console.Log("used by its owner")
+})
+```
+
+The exception is a raw entity you fetched yourself, through `.raw` or a `.native` API: JavaScript has no
+way to make `===` treat it as equal to its wrapper. Pass it to `Instance.Wrap` first. In the other
+direction, pass `.raw` when handing an entity to a `.native` API.
 
 ### Custom HUD (Panorama UI)
 
