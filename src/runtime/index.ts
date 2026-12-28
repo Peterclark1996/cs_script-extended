@@ -71,7 +71,7 @@ export {
 
 /**
  * Augmented by the auto-generated maps declaration file in your project
- * (created by `cs_script-extended dev` / `cs_script-extended typegen`).
+ * (created by `cs_script-extended typegen`, which `bun run dev` keeps running).
  *
  * When augmented it has the shape:
  * ```ts

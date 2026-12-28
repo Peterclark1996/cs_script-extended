@@ -47,15 +47,12 @@ const rollupEntry = (): string => {
     }
 }
 
-const runRollup = (watch: boolean): void => {
-    const rollupArgs = [rollupEntry(), "-c", ...(watch ? ["--watch"] : [])]
-    const child = spawn(process.execPath, rollupArgs, {
+const runRollup = (): void => {
+    const child = spawn(process.execPath, [rollupEntry(), "-c"], {
         cwd: projectDir,
         stdio: "inherit"
     })
-    child.on("exit", code => {
-        if (!watch) process.exit(code ?? 0)
-    })
+    child.on("exit", code => process.exit(code ?? 0))
 }
 
 const safeTypegen = (): void => {
@@ -107,18 +104,17 @@ switch (command) {
         break
     }
     case "typegen": {
-        runTypegen(typegenOptions)
-        break
-    }
-    case "dev": {
-        safeTypegen()
-        watchMaps()
-        runRollup(true)
+        if (args.includes("--watch")) {
+            safeTypegen()
+            watchMaps()
+        } else {
+            runTypegen(typegenOptions)
+        }
         break
     }
     case "build": {
         safeTypegen()
-        runRollup(false)
+        runRollup()
         break
     }
     default: {
@@ -127,11 +123,11 @@ switch (command) {
         console.log("Usage:")
         console.log("    cs_script-extended           set up the current addon folder (same as init)")
         console.log("    cs_script-extended init      set up the current addon folder")
-        console.log("    cs_script-extended dev       watch maps + scripts, rebuild on change")
         console.log("    cs_script-extended build     one-shot build")
         console.log("    cs_script-extended typegen   regenerate map types from ./maps/*.vmap")
         console.log("")
         console.log("Options:")
+        console.log("    --watch        keep running and regenerate types whenever a map is saved")
         console.log("    --maps <dir>   maps folder (default: ./maps)")
         console.log("    --out <file>   generated types file (default: ./scripts/vscripts/maps.generated.d.ts)")
         process.exit(command === "help" || command === "--help" || command === "-h" ? 0 : 1)

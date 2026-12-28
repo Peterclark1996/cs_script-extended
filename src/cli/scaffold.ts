@@ -13,6 +13,17 @@ const frameworkVersion = (): string => {
     }
 }
 
+const SCRIPTS: Record<string, string> = {
+    dev: "bun run typegen && bun run --parallel typegen:watch rollup:watch",
+    build: "cs_script-extended build",
+    typegen: "cs_script-extended typegen",
+    "typegen:watch": "cs_script-extended typegen --watch",
+    "rollup:watch": "rollup -c --watch"
+}
+
+/** The dev script written by older versions, which calls a CLI command that no longer exists. */
+const LEGACY_DEV_SCRIPT = "cs_script-extended dev"
+
 const TSCONFIG = {
     compilerOptions: {
         target: "ES2022",
@@ -125,9 +136,8 @@ export const scaffoldProject = (projectDir: string): ScaffoldResult => {
 
     const scripts = packageJson.scripts ?? {}
     packageJson.scripts = scripts
-    scripts.dev = scripts.dev ?? "cs_script-extended dev"
-    scripts.build = scripts.build ?? "cs_script-extended build"
-    scripts.typegen = scripts.typegen ?? "cs_script-extended typegen"
+    if (scripts.dev === LEGACY_DEV_SCRIPT) delete scripts.dev
+    for (const [name, command] of Object.entries(SCRIPTS)) scripts[name] = scripts[name] ?? command
 
     const dependencies = packageJson.dependencies ?? {}
     packageJson.dependencies = dependencies

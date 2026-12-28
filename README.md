@@ -264,7 +264,9 @@ someTypedEntity.Input("AnyInputName", value, { delay: 1 })   // fire inputs dyna
 | `bun run build` | One-shot type generation + bundle |
 | `bun run typegen` | Regenerate map types only |
 
-Options: `--maps <dir>` (default `./maps`), `--out <file>` (default `./scripts/vscripts/maps.generated.d.ts`).
+`dev` runs `cs_script-extended typegen --watch` and `rollup -c --watch` side by side using `bun run --parallel`, which needs bun 1.3.9 or newer.
+
+Options for `cs_script-extended typegen`: `--watch` (regenerate whenever a map is saved), `--maps <dir>` (default `./maps`), `--out <file>` (default `./scripts/vscripts/maps.generated.d.ts`).
 
 ## How it works
 
