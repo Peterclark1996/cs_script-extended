@@ -66,7 +66,8 @@ export default targets.map(({ input, output }) => ({
     external: ["cs_script/point_script"],
     plugins: [
         typescript({ tsconfig: "./tsconfig.json" }),
-        nodeResolve(),
+        // Bundle one copy of @s2ze/math, shared by your scripts and cs_script-extended
+        nodeResolve({ dedupe: ["@s2ze/math"] }),
         commonjs()
     ],
     onwarn: (warning, defaultHandler) => {

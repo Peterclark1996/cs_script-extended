@@ -13,7 +13,8 @@ top-down views and third-person modes are all the same trick.
 There is at most one camera per pawn, created the first time you ask for it:
 
 ```ts
-import { CustomCameraMode, Euler, Instance, Vec3 } from "cs_script-extended"
+import { Euler, Vec3 } from "@s2ze/math"
+import { CustomCameraMode, Instance } from "cs_script-extended"
 
 const pawn = Instance.GetPlayerController(0)?.GetPlayerPawn()
 if (pawn) {

@@ -1,4 +1,4 @@
-import { Euler, Vec3 } from "@s2ze/math"
+import { Vec3 } from "@s2ze/math"
 import type {
     ColorArg,
     CSGrenadeType,
@@ -846,5 +846,3 @@ export type IPointScript = ExtendedInstance
  * ```
  */
 export const Instance = new ExtendedInstance()
-
-export { Euler, Vec3 }

@@ -25,7 +25,8 @@ Point a `point_script` entity at the built file (`scripts/vscripts/build/main.js
 ## What you get
 
 ```ts
-import { Console, Entities, GameRules, Instance, Vec3 } from "cs_script-extended"
+import { Euler, Vec3 } from "@s2ze/math"
+import { Console, Entities, GameRules, Instance } from "cs_script-extended"
 ```
 
 `Instance`, `Entities`, `Console` and `GameRules` mirror `cs_script/point_script` method for method,
@@ -140,7 +141,9 @@ not list, fire it explicitly with `door.FireInput({ input: "Name", value })`.
 
 ### Vec3 / Euler everywhere
 
-All vectors and angles returned by the framework are `Vec3` / `Euler` from `@s2ze/math`, with all their math helpers. Anything vector-shaped is accepted as input:
+All vectors and angles returned by the framework are `Vec3` / `Euler` from `@s2ze/math`, with all their math helpers. Anything vector-shaped is accepted as input: a `Vec3`, a native `Vector` or a plain `{ x, y, z }`.
+
+`@s2ze/math` is a peer dependency, so import `Vec3` and `Euler` from there; `init` installs it for you. If you link the framework locally (`bun link`), keep `nodeResolve({ dedupe: ["@s2ze/math"] })` in your rollup config so only one copy is bundled.
 
 ```ts
 const player = Instance.GetPlayerController(0)?.GetPlayerPawn()

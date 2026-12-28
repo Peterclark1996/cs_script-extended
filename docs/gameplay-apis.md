@@ -198,7 +198,8 @@ Instance.OnPlayerKill(async ({ player }) => {
 player threw - damage, flashes and scoring are all attributed to them:
 
 ```ts
-import { CSGrenadeType, Instance, Vec3 } from "cs_script-extended"
+import { Vec3 } from "@s2ze/math"
+import { CSGrenadeType, Instance } from "cs_script-extended"
 
 const pawn = Instance.GetPlayerController(0)?.GetPlayerPawn()
 if (pawn) {

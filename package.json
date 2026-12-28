@@ -48,11 +48,14 @@
         "test": "bun test"
     },
     "dependencies": {
-        "@s2ze/debug": "^2.20.2",
-        "@s2ze/math": "^2.13.0"
+        "@s2ze/debug": "^2.20.2"
+    },
+    "peerDependencies": {
+        "@s2ze/math": "^2.20.2"
     },
     "devDependencies": {
         "@biomejs/biome": "2.2.4",
+        "@s2ze/math": "^2.20.2",
         "@types/node": "^20.19.0",
         "typescript": "^5.9.3"
     }

@@ -16,7 +16,6 @@ export {
     type BulletTraceResult,
     type EntFireAtNameConfig,
     type EntFireAtTargetConfig,
-    Euler,
     ExtendedInstance,
     type ForceSpawnTemplateParams,
     type GrenadeBounceEvent,
@@ -38,7 +37,6 @@ export {
     type SpawnGrenadeProjectileFromWorld,
     type TraceConfig,
     type TraceResult,
-    Vec3,
     type WrappedEvent
 } from "./instance.js"
 
@@ -84,8 +82,6 @@ export {
 // biome-ignore lint/suspicious/noEmptyInterface: must stay an interface (not a type alias) so the generated maps declaration file can merge into it
 export interface MapRegistry {}
 
-// Convenience re-exports from @s2ze/math
-export { EulerUtils, Vector3Utils } from "@s2ze/math"
 export type { Color, ColorArg, EntityDamage, EntityKeyValue, IGameRules, QAngle, RotationVector, Vector } from "cs_script/point_script"
 // Re-exports of the native cs_script module's enums, classes and GameRules, so code written
 // against "cs_script/point_script" only needs its import changed.

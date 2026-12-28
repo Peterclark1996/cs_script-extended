@@ -1,16 +1,20 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "cs_script-extended",
       "dependencies": {
         "@s2ze/debug": "^2.20.2",
-        "@s2ze/math": "^2.13.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.2.4",
+        "@s2ze/math": "^2.20.2",
         "@types/node": "^20.19.0",
         "typescript": "^5.9.3",
+      },
+      "peerDependencies": {
+        "@s2ze/math": "^2.20.2",
       },
     },
   },
