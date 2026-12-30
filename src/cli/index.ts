@@ -2,14 +2,14 @@
 /**
  * The cs_script-extended CLI.
  *
- *   bunx cs_script-extended init     - set up a CS2 addon project (package.json, tsconfig, rollup, sample script)
- *   bun run dev                      - watch maps + scripts, regenerate types and rebuild on change
- *   bun run build                    - one-shot type generation + bundle
- *   bun run typegen                  - regenerate map types only
+ *   cs_script-extended init              - set up a CS2 addon project (package.json, tsconfig, rollup, sample script)
+ *   cs_script-extended typegen           - regenerate map types
+ *   cs_script-extended typegen --watch   - regenerate map types whenever a map is saved
+ *
+ * Bundling is left to the project, whose package.json scripts call rollup directly.
  */
-import { spawn, spawnSync } from "node:child_process"
+import { spawnSync } from "node:child_process"
 import * as fs from "node:fs"
-import { createRequire } from "node:module"
 import * as path from "node:path"
 import { scaffoldProject } from "./scaffold.js"
 import { resolveTypegenPaths, runTypegen } from "./typegen.js"
@@ -33,26 +33,6 @@ const typegenOptions = {
     projectDir,
     mapsDir: resolvedFlag("--maps"),
     outFile: resolvedFlag("--out")
-}
-
-const rollupEntry = (): string => {
-    // Resolve rollup's CLI entry point from the user's project and run it with the
-    // current runtime (bun or node) - avoids platform-specific .bin shim differences.
-    const require = createRequire(path.join(projectDir, "package.json"))
-    try {
-        return require.resolve("rollup/dist/bin/rollup")
-    } catch {
-        console.error("[cs_script-extended] rollup is not installed. Run `bun install` first (or `bunx cs_script-extended init`).")
-        process.exit(1)
-    }
-}
-
-const runRollup = (): void => {
-    const child = spawn(process.execPath, [rollupEntry(), "-c"], {
-        cwd: projectDir,
-        stdio: "inherit"
-    })
-    child.on("exit", code => process.exit(code ?? 0))
 }
 
 const safeTypegen = (): void => {
@@ -112,22 +92,16 @@ switch (command) {
         }
         break
     }
-    case "build": {
-        safeTypegen()
-        runRollup()
-        break
-    }
     default: {
         console.log("cs_script-extended - a TypeScript framework for CS2 cs_script mapping")
         console.log("")
         console.log("Usage:")
         console.log("    cs_script-extended           set up the current addon folder (same as init)")
         console.log("    cs_script-extended init      set up the current addon folder")
-        console.log("    cs_script-extended build     one-shot build")
         console.log("    cs_script-extended typegen   regenerate map types from ./maps/*.vmap")
         console.log("")
         console.log("Options:")
-        console.log("    --watch        keep running and regenerate types whenever a map is saved")
+        console.log("    --watch        typegen only: keep running and regenerate types whenever a map is saved")
         console.log("    --maps <dir>   maps folder (default: ./maps)")
         console.log("    --out <file>   generated types file (default: ./scripts/vscripts/maps.generated.d.ts)")
         process.exit(command === "help" || command === "--help" || command === "-h" ? 0 : 1)

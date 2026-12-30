@@ -15,14 +15,17 @@ const frameworkVersion = (): string => {
 
 const SCRIPTS: Record<string, string> = {
     dev: "bun run typegen && bun run --parallel typegen:watch rollup:watch",
-    build: "cs_script-extended build",
+    build: "bun run typegen && rollup -c",
     typegen: "cs_script-extended typegen",
     "typegen:watch": "cs_script-extended typegen --watch",
     "rollup:watch": "rollup -c --watch"
 }
 
-/** The dev script written by older versions, which calls a CLI command that no longer exists. */
-const LEGACY_DEV_SCRIPT = "cs_script-extended dev"
+/** Scripts written by older versions, which call CLI commands that no longer exist. */
+const LEGACY_SCRIPTS: Record<string, string> = {
+    dev: "cs_script-extended dev",
+    build: "cs_script-extended build"
+}
 
 const TSCONFIG = {
     compilerOptions: {
@@ -137,7 +140,9 @@ export const scaffoldProject = (projectDir: string): ScaffoldResult => {
 
     const scripts = packageJson.scripts ?? {}
     packageJson.scripts = scripts
-    if (scripts.dev === LEGACY_DEV_SCRIPT) delete scripts.dev
+    for (const [name, command] of Object.entries(LEGACY_SCRIPTS)) {
+        if (scripts[name] === command) delete scripts[name]
+    }
     for (const [name, command] of Object.entries(SCRIPTS)) scripts[name] = scripts[name] ?? command
 
     const dependencies = packageJson.dependencies ?? {}
