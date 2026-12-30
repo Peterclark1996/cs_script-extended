@@ -10,7 +10,7 @@ jobs:
         name: Lint, test and build
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
 
             - uses: oven-sh/setup-bun@v2
               with:
@@ -33,17 +33,20 @@ jobs:
         needs: test
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write # lets npm verify this workflow (trusted publishing), so no npm token is needed
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
 
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version: latest
 
-            # npm is used for the registry check + publish; setup-node wires the auth token into .npmrc
-            - uses: actions/setup-node@v4
+            # npm is used for the registry check + publish. Trusted publishing needs npm 11.5.1+, which Node 24 ships with
+            - uses: actions/setup-node@v6
               with:
-                  node-version: 22
+                  node-version: 24
                   registry-url: https://registry.npmjs.org
 
             - name: Install dependencies
@@ -69,5 +72,3 @@ jobs:
             - name: Publish
               if: steps.version.outputs.changed == 'true'
               run: npm publish
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

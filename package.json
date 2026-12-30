@@ -1,12 +1,12 @@
 {
     "name": "cs_script-extended",
-    "version": "0.1.8",
+    "version": "1.0.0",
     "description": "An extension of cs_script for Counter-Strike 2 mapping.",
     "type": "module",
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "https://github.com/Peterclark1996/cs_script-extended"
+        "url": "git+https://github.com/Peterclark1996/cs_script-extended.git"
     },
     "keywords": [
         "cs2",

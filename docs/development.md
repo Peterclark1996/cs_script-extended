@@ -20,8 +20,8 @@ bun scripts/debug-vmap.ts <file.vmap>   # inspect a vmap's DMX structure
 
 CI (`.github/workflows/ci.yml`) lints, tests and builds every push and pull request. On pushes to `main` it additionally publishes to npm - but only when `version` in `package.json` is not already on the registry. So releasing is just: bump the version, merge to `main`.
 
-One repository secret is required for publishing (Settings → Secrets and variables → Actions):
+Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token to store or renew. npm only accepts publishes from the workflow file it was told about, so renaming `ci.yml` means setting it up again:
 
-| Secret | What it is |
-| --- | --- |
-| `NPM_TOKEN` | An npm access token with permission to publish this package (npmjs.com → Access Tokens → Generate New Token → Automation) |
+```sh
+npx npm@11.15.0 trust github cs_script-extended --repo Peterclark1996/cs_script-extended --file ci.yml --allow-publish
+```
