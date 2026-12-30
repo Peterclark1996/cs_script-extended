@@ -153,7 +153,9 @@ const hide = (playerSlot: number) => {
 Instance.OnPlayerActivate(({ player }) => show(player.GetPlayerSlot()))
 
 Instance.OnCustomHudClicked(event => {
-    if (event.buttonId === "dismiss_button") hide(event.player.GetPlayerSlot())
+    if (event.buttonId === "dismiss_button") {
+        hide(event.player.GetPlayerSlot())
+    }
 })
 ```
 
@@ -196,7 +198,9 @@ you can compare the two by identity and call the layout methods straight away:
 
 ```ts
 Instance.OnCustomHudClicked(event => {
-    if (event.layout === layout) event.layout.SetInputCaptureEnabled(event.player.GetPlayerSlot(), false)
+    if (event.layout === layout) {
+        event.layout.SetInputCaptureEnabled(event.player.GetPlayerSlot(), false)
+    }
 })
 ```
 

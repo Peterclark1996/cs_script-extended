@@ -42,7 +42,9 @@ import { CSRoundEndReason, CSTeamMoneyReason, GameRules } from "cs_script-extend
 const T = 2
 const CT = 3
 
-if (GameRules.IsWarmupPeriod()) GameRules.EndWarmup()
+if (GameRules.IsWarmupPeriod()) {
+    GameRules.EndWarmup()
+}
 
 // Score first, then end the round, so the round end sees the new score
 GameRules.AddTeamScore(CT, 1)
@@ -88,12 +90,12 @@ const [crate] = Entities.Spawn([
     {
         classname: "prop_dynamic",
         targetname: "spawned_crate",
-        model: "models/props/crate.vmdl",
+        model: "models/my_map/crate.vmdl",
         origin: new Vec3(0, 0, 64),
         angles: "0 90 0"
     }
 ])
-crate?.SetAnimationNotLooping("open")
+crate?.StartGlowing()
 ```
 
 Valve marks `Spawn` **experimental**.
@@ -102,8 +104,10 @@ A model, particle, material or sound that was not in the map when it loaded caus
 first time it is used. `Instance.Precache` loads it ahead of time on the server and every client:
 
 ```ts
-const precache = Instance.Precache({ resources: ["models/props/crate.vmdl"], entities: ["prop_dynamic"] })
-while (precache && !precache.IsLoadedForAll()) await Instance.Delay(0)
+const precache = Instance.Precache({ resources: ["models/my_map/crate.vmdl"], entities: ["prop_dynamic"] })
+while (precache && !precache.IsLoadedForAll()) {
+    await Instance.Delay(0)
+}
 // ...now spawn or SetModel without a hitch
 precache?.Release()   // once nothing needs it any more
 ```
@@ -134,7 +138,9 @@ import { CSMoveType } from "cs_script-extended"
 
 for (const player of Entities.FindByClass("player")) {
     player.SetMoveType(CSMoveType.NOCLIP)
-    if (player.GetMoveType() === CSMoveType.LADDER) Console.Log("on a ladder")
+    if (player.GetMoveType() === CSMoveType.LADDER) {
+        Console.Log("on a ladder")
+    }
 }
 ```
 
@@ -158,7 +164,9 @@ const [player] = Entities.FindByClass("player")
 if (player) {
     // Would this teleport destination fit them?
     const test = Instance.TracePlayer({ start: destination, player })
-    if (!test.startedInSolid) player.Teleport({ position: destination })
+    if (!test.startedInSolid) {
+        player.Teleport({ position: destination })
+    }
 
     // How far can they slide forwards?
     const forward = player.GetEyeAngles().forward.scale(256)
@@ -184,7 +192,9 @@ Instance.OnBotControl(({ controller }) => {
 // Full health and ammo - and alive again with the default loadout if they were dead
 Instance.OnPlayerKill(async ({ player }) => {
     await Instance.Delay(1)
-    if (player.IsValid() && !player.IsAlive()) player.Reset()
+    if (player.IsValid() && !player.IsAlive()) {
+        player.Reset()
+    }
 })
 ```
 
@@ -238,7 +248,9 @@ Instance.OnGrenadeBounce(({ projectile, hitEntity, normal }) => {
     // projectile arrives wrapped (keeps Detonate(), has Vec3 results) and normal is already a Vec3
     const spark = projectile.GetAbsOrigin().add(normal.scale(4))
     Instance.DebugLine({ start: spark, end: spark.add(normal.scale(16)), duration: 2 })
-    if (hitEntity.GetEntityName() === "kill_zone") projectile.Detonate()
+    if (hitEntity.GetEntityName() === "kill_zone") {
+        projectile.Detonate()
+    }
 })
 ```
 
@@ -247,7 +259,9 @@ Projectiles found in the world are typed too - `hegrenade_projectile`, `flashban
 grenade class:
 
 ```ts
-for (const nade of Entities.FindByClass("smokegrenade_projectile")) nade.Detonate()
+for (const nade of Entities.FindByClass("smokegrenade_projectile")) {
+    nade.Detonate()
+}
 ```
 
 ## The bomb
@@ -277,7 +291,9 @@ The carried bomb is a `C4` with its own plant state, reachable from the pawn:
 
 ```ts
 const c4 = pawn.GetC4()
-if (c4?.GetPlantStartTime() !== undefined) c4.AbortPlant()
+if (c4?.GetPlantStartTime() !== undefined) {
+    c4.AbortPlant()
+}
 ```
 
 Defuse kits and the current defuse target live on the pawn:
@@ -317,7 +333,9 @@ import { CSObserverMode } from "cs_script-extended"
 const observer = Instance.GetPlayerController(0)?.GetObserverPawn()
 if (observer) {
     observer.SetObserverMode(CSObserverMode.CHASE)
-    if (!observer.SetObserverTarget(pawn)) Console.Log("can't watch that")
+    if (!observer.SetObserverTarget(pawn)) {
+        Console.Log("can't watch that")
+    }
     Console.Log(observer.GetObserverTarget()?.GetEntityName())
 }
 ```
@@ -355,7 +373,9 @@ Instance.OnWeaponDrop(({ weapon, dropper }) => Console.Log(`${dropper.GetEntityN
 ## Server info
 
 ```ts
-if (Instance.IsDedicatedServer()) Console.ServerCommand("mp_autoteambalance 0")
+if (Instance.IsDedicatedServer()) {
+    Console.ServerCommand("mp_autoteambalance 0")
+}
 Console.Log(`${Instance.GetMapName()}: game type ${Instance.GetGameType()}, mode ${Instance.GetGameMode()}`)
 ```
 

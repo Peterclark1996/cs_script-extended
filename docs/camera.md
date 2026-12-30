@@ -82,8 +82,11 @@ Instance.SetThink(() => {
         angles: Euler.Zero
     })
 
-    if (fraction < 1) Instance.SetNextThink(Instance.GetGameTime())
-    else camera.SetMode(CustomCameraMode.DISABLED)
+    if (fraction < 1) {
+        Instance.SetNextThink(Instance.GetGameTime())
+    } else {
+        camera.SetMode(CustomCameraMode.DISABLED)
+    }
 })
 Instance.SetNextThink(Instance.GetGameTime())
 ```
@@ -96,7 +99,9 @@ const flyTo = async (camera: PlayerCamera, from: Vec3, to: Vec3, seconds: number
     for (;;) {
         const fraction = Math.min((Instance.GetGameTime() - beganAt) / seconds, 1)
         camera.Move({ position: from.lerpTo(to, fraction) })
-        if (fraction >= 1) return
+        if (fraction >= 1) {
+            return
+        }
         await Instance.Delay(0)
     }
 }
